@@ -8,6 +8,5 @@ database_name = "team-czn-bids"
 database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
 
 [vars]
-NOTIFY_EMAIL = "chanakya.server@gmail.com"
 RESEND_FROM = "Team CZN <sponsorship@your-verified-domain.com>"
 ALLOWED_ORIGIN = "https://chseven.github.io"
