@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-sky="night">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chanakya K S · Athlete Profile · Team CZN</title>
+<meta name="description" content="Chanakya K S endurance athlete profile, Strava training statistics, recent activities and achievements.">
+<link rel="stylesheet" href="style.css">
+<style>
+main{max-width:1120px;margin:auto;padding:118px var(--pad) 80px}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:800;opacity:.65}.hero{padding:44px 0 58px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end}.hero h1{font-size:clamp(3.2rem,10vw,7.8rem);line-height:.9;letter-spacing:-.055em}.hero p{max-width:46ch;opacity:.78;margin-top:18px}.actions{display:flex;flex-wrap:wrap;gap:10px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 18px;border-radius:99px;background:#fc4c02;color:#fff;text-decoration:none;font-weight:800;border:0;cursor:pointer}.btn.secondary{background:transparent;border:1px solid currentColor;color:inherit}.section{padding:42px 0;border-top:1px solid #ffffff30}.section h2{font-size:clamp(2rem,5vw,3.6rem);margin-bottom:22px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.stat,.activity,.badge-card{padding:20px;border:1px solid #ffffff30;border-radius:18px;background:#ffffff09}.stat small,.activity small,.badge-card small{display:block;opacity:.62;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}.stat strong{display:block;font-size:clamp(1.6rem,4vw,2.5rem);margin-top:8px;font-variant-numeric:tabular-nums}.columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}.activity strong{display:block;font-size:1.15rem;margin:7px 0}.activity p{opacity:.7;font-size:.9rem}.badge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.badge-card{min-height:155px;display:flex;flex-direction:column;justify-content:space-between}.badge-icon{font-size:2rem}.notice{padding:22px;border:1px dashed #ffffff50;border-radius:18px;opacity:.86}.muted{opacity:.65}.error{color:#ff9d85}.status{min-height:1.5em;margin-top:12px}.strava{color:#fc4c02}.activity-list{display:grid;gap:10px}.foot{font-size:.8rem;opacity:.6;margin-top:36px}@media(max-width:680px){.hero{grid-template-columns:1fr}.actions{justify-content:flex-start}}
+</style></head>
+<body>
+<main>
+<p class="eyebrow">Team CZN · Athlete profile</p>
+<section class="hero" data-sky="night">
+<div><h1>CHANAKYA<br>K S</h1><p>Endurance athlete documenting the miles, the races and the road towards triathlon. Bengaluru, India.</p></div>
+<div class="actions"><a class="btn" id="connect" href="#">Connect Strava</a><a class="btn secondary" href="https://www.strava.com/athletes/115876636" target="_blank" rel="noopener">View Strava profile ↗</a></div>
+</section>
+<section class="section" data-sky="night">
+<p class="eyebrow">Training overview</p><h2>Numbers from the road.</h2>
+<div class="stats" id="stats"><div class="notice">Connect Strava to load your all-time, year-to-date and recent training totals.</div></div>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+</section>
+<section class="section" data-sky="night">
+<p class="eyebrow">Latest sessions</p><h2>Recent activities.</h2>
+<div class="activity-list" id="activities"><div class="notice">Your recent runs, rides and swims will appear here after Strava is connected.</div></div>
+</section>
+<section class="section" data-sky="night">
+<p class="eyebrow">Achievements & milestones</p><h2>Every effort counts.</h2>
+<div class="columns">
+<div class="notice"><strong>Activity achievements</strong><p class="muted">Strava's API reports achievement counts on activities. These will be shown with your synced sessions.</p><p id="achievementTotal" style="font-size:2.5rem;font-weight:850;margin-top:12px">—</p><small class="muted">Achievements across the latest 30 activities</small></div>
+<div class="notice"><strong>Strava Trophy Case</strong><p class="muted">Your earned challenge-finisher badges belong here. The official API does not expose the complete Trophy Case collection, so I won't invent badge names or imply that generated milestones are official Strava awards.</p><a href="https://www.strava.com/athletes/115876636" target="_blank" rel="noopener">Open your Strava Trophy Case ↗</a></div>
+</div>
+<div class="badge-grid" id="badges" style="margin-top:14px">
+<div class="badge-card"><span class="badge-icon">🏅</span><strong>Official Strava badges</strong><small>Awaiting verified Trophy Case details</small></div>
+<div class="badge-card"><span class="badge-icon">🏃</span><strong>Race milestones</strong><small>Can be added from your verified race history</small></div>
+<div class="badge-card"><span class="badge-icon">🚴</span><strong>Training milestones</strong><small>Can be calculated from synced activity totals</small></div>
+</div>
+<p class="foot">Activity data provided by Strava. Distances and totals reflect the permissions granted to Team CZN. Some totals may exclude activities hidden by your privacy settings.</p>
+</section>
+</main>
+<script src="site.js"></script><script src="strava-config.js"></script>
+<script>
+const api=(window.CZN_STRAVA_API||"").replace(/\/$/,""),connect=document.getElementById("connect"),status=document.getElementById("status");
+if(api)connect.href=api+"/strava/connect";else{connect.addEventListener("click",e=>{e.preventDefault();status.textContent="Strava connection will be available after the secure backend is deployed.";});}
+const km=n=>(Number(n||0)/1000).toLocaleString("en-IN",{maximumFractionDigits:1})+" km";
+const duration=s=>{s=Number(s||0);const h=Math.floor(s/3600),m=Math.floor((s%3600)/60);return h? h+"h "+m+"m":m+"m";};
+function total(label,obj){return {label,distance:km(obj?.distance),time:duration(obj?.moving_time),count:obj?.count||0};}
+function card(label,obj){return '<article class="stat"><small>'+label+'</small><strong>'+km(obj?.distance)+'</strong><small>'+((obj?.count||0).toLocaleString("en-IN"))+' activities · '+duration(obj?.moving_time)+'</small></article>';}
+async function load(){
+ if(!api){status.textContent="Backend not configured yet. Follow backend/README.md to deploy the Strava connector.";return;}
+ status.textContent="Loading your Strava data…";
+ try{
+  const r=await fetch(api+"/strava/dashboard");if(!r.ok)throw new Error("Unable to load Strava dashboard");
+  const d=await r.json();
+  if(!d.connected){status.textContent="Connect your Strava account to authorize Team CZN.";return;}
+  const s=d.stats||{};
+  document.getElementById("stats").innerHTML=
+   card("All-time running",s.all_run_totals)+card("All-time cycling",s.all_ride_totals)+card("All-time swimming",s.all_swim_totals)+
+   card("Year-to-date running",s.ytd_run_totals)+card("Year-to-date cycling",s.ytd_ride_totals)+card("Recent 4 weeks · running",s.recent_run_totals);
+  const activities=d.activities||[];
+  document.getElementById("achievementTotal").textContent=activities.reduce((n,a)=>n+(a.achievement_count||0),0);
+  document.getElementById("activities").innerHTML=activities.slice(0,12).map(a=>{
+   const date=new Date(a.start_date).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+   return '<article class="activity"><small>'+date+' · '+(a.sport_type||"Activity")+'</small><strong>'+String(a.name||"Training session").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</strong><p>'+km(a.distance_m)+' · '+duration(a.moving_time_s)+' · '+Math.round(a.elevation_m||0)+' m elevation · '+(a.achievement_count||0)+' Strava achievements</p></article>';
+  }).join("")||'<div class="notice">No recent activities returned by Strava.</div>';
+  status.textContent="Synced "+new Date(d.synced_at).toLocaleString("en-IN")+" · "+(d.athlete.firstname||"Strava athlete");
+ }catch(e){status.textContent="Could not sync Strava right now. "+e.message;}
+}
+if(new URLSearchParams(location.search).get("strava")==="connected")status.textContent="Strava connected. Loading your training history…";
+load();
+</script>
+</body></html>
