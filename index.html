@@ -7,8 +7,8 @@
 <meta name="description" content="Endurance training out of Bengaluru. Every event of 2026, and the Tuffman Half Marathon next.">
 <link rel="stylesheet" href="style.css">
 <style>
-.mark{font-size:clamp(4rem,min(25vw,24svh),17rem);font-stretch:118%;animation:stretch 1.4s cubic-bezier(.2,.8,.2,1) both}
-@keyframes stretch{from{font-stretch:62%;font-weight:300}}
+.mark{width:min(330px,42vw);height:auto;display:block;filter:drop-shadow(0 14px 24px #0002);animation:logo-in .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes logo-in{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
 .hero{min-height:100svh;padding:88px var(--pad) var(--pad);display:flex;flex-direction:column;justify-content:space-between;gap:32px}
 .row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px 48px}
 .lede{max-width:34ch;font-size:clamp(1.1rem,2.2vw,1.6rem);line-height:1.35}
@@ -16,7 +16,6 @@
 .days{font-size:clamp(5rem,min(17vw,22svh),12rem);font-weight:850;font-stretch:75%;line-height:.8;font-variant-numeric:tabular-nums}
 .next span+span{max-width:16ch;padding-bottom:.4em;font-weight:600;line-height:1.25}
 .next:hover span+span{text-decoration:underline;text-underline-offset:4px}
-
 section{padding:clamp(72px,12vh,150px) var(--pad)}
 .track{list-style:none;padding:0;margin-top:56px;display:grid;grid-template-columns:repeat(5,1fr)}
 .track li{position:relative;padding:44px 12px 0 0}
@@ -31,15 +30,6 @@ section{padding:clamp(72px,12vh,150px) var(--pad)}
 .track small{display:block;opacity:.75;font-size:.9rem;margin-bottom:6px}
 .track em{font-style:normal;opacity:.85}
 .track a:hover b{text-decoration:underline;text-underline-offset:4px}
-@media (max-width:700px){
-  .track{grid-template-columns:1fr}
-  .track li{padding:0 0 36px 44px}
-  .track li::before{left:10px;right:auto;top:0;bottom:0;width:3px;height:auto}
-  .track li:first-child::before{top:10px}
-  .track li:nth-last-child(2)::before{background:repeating-linear-gradient(180deg,var(--ink) 0 10px,transparent 10px 18px)}
-  .track li:last-child{padding-bottom:0}
-}
-
 .doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;margin-top:48px;align-items:stretch}
 .door{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-width:0;min-height:min(68svh,560px);overflow:hidden;border-radius:clamp(88px,15vw,190px) clamp(88px,15vw,190px) 24px 24px;text-decoration:none;color:#fff;background:#10131f}
 .door img{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
@@ -47,13 +37,14 @@ section{padding:clamp(72px,12vh,150px) var(--pad)}
 .door div{position:relative;z-index:1;width:100%;min-width:0;padding:100px 24px 26px;background:linear-gradient(transparent,#000e 78%)}
 .door strong{display:block;max-width:100%;font-size:clamp(2rem,3.6vw,3.35rem);font-weight:850;font-stretch:100%;line-height:.98;letter-spacing:-.035em;overflow-wrap:anywhere;text-wrap:balance}
 .door span{display:block;max-width:30ch;margin-top:8px;opacity:.92;line-height:1.35}
-@media(max-width:760px){.doors{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.door{min-height:460px;border-radius:120px 120px 20px 20px}.door div{padding:90px 20px 22px}.door strong{font-size:clamp(2.15rem,8vw,3.1rem)}}
+@media(max-width:700px){.track{grid-template-columns:1fr}.track li{padding:0 0 36px 44px}.track li::before{left:10px;right:auto;top:0;bottom:0;width:3px;height:auto}.track li:first-child::before{top:10px}.track li:nth-last-child(2)::before{background:repeating-linear-gradient(180deg,var(--ink) 0 10px,transparent 10px 18px)}.track li:last-child{padding-bottom:0}}
+@media(max-width:760px){.doors{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.door{min-height:460px;border-radius:120px 120px 20px 20px}.door div{padding:90px 20px 22px}.door strong{font-size:clamp(2.15rem,8vw,3.1rem)}.mark{width:min(260px,65vw)}}
 </style>
 </head>
 <body>
 <header class="hero" data-sky="next">
   <div class="row">
-    <h1 class="mark">Team<br>CZN</h1>
+    <h1><img class="mark" src="logo.svg" alt="Team CZN — Swim, Bike, Run"></h1>
     <a class="next" href="2k26.html#tuffman" aria-label="Next race: Tuffman Half Marathon">
       <span class="days" id="days">0</span>
       <span id="nextTxt"></span>
@@ -61,46 +52,25 @@ section{padding:clamp(72px,12vh,150px) var(--pad)}
   </div>
   <p class="lede">Chanakya K S — endurance athlete documenting the journey from Bengaluru: running, cycling, races and the road towards Ironman.</p>
 </header>
-
 <section data-sky="dawn" id="about"><h2>Chanakya K S</h2><p class="lede" style="margin-top:24px">Endurance athlete. Runner. Triathlete in progress. Documenting every mile, every lesson and every finish line from Bengaluru.</p></section>
-
-<section data-sky="dawn" id="season">
-  <h2>The season so far</h2>
-  <ol class="track" id="track"></ol>
-</section>
-
-<section data-sky="night" id="inspiration-feature">
-  <h2>Find your fire</h2>
-  <p class="lede" style="margin-top:18px">Every run is a reminder: keep showing up, keep getting stronger.</p>
-  <div class="doors">
-    <a class="door" href="inspiration.html"><img src="photos/NammaRun1.jpeg" alt="Chanakya at Namma Run" loading="lazy"><div><strong>Keep showing up</strong><span>One run at a time. One stronger version at a time.</span></div></a>
-    <a class="door" href="inspiration.html"><img src="photos/NammaRun2.jpeg" alt="Chanakya at Namma Run" loading="lazy"><div><strong>Find your fire</strong><span>Turn effort into energy.</span></div></a>
-  </div>
-</section>
-
-<section data-sky="night" id="doors">
-  <h2>Look around</h2>
-  <div class="doors">
-    <a class="door" href="2k26.html"><img src="photos/p5.jpeg" alt="Chanakya running at an event" loading="lazy"><div><strong>2K26</strong><span>Every event of the year</span></div></a>
-    <a class="door" href="accessories.html"><img src="photos/p7.jpeg" alt="Chanakya smiling after a Backyard Ultra loop" loading="lazy"><div><strong>Accessories</strong><span>Spin the kit and pop each piece out</span></div></a>
-    <a class="door" href="tips.html"><img src="photos/NammaRun3.jpeg" alt="Chanakya taking part in Namma Run" loading="lazy"><div><strong>Running tips</strong><span>A beginner-friendly guide to getting started</span></div></a>
-    <a class="door" href="inspiration.html"><img src="photos/p6.jpeg" alt="Chanakya on the Backyard Ultra course" loading="lazy"><div><strong>Inspiration</strong><span>Words for the miles ahead</span></div></a>
-    <a class="door" href="athlete.html"><img src="photos/BMM2.jpeg" alt="Chanakya after a running event" loading="lazy"><div><strong>Athlete profile</strong><span>Live Strava stats, training and achievements</span></div></a>
-    <a class="door" href="sponsor.html"><img src="photos/BMM3.jpeg" alt="Chanakya at a marathon event" loading="lazy"><div><strong>Partner with me</strong><span>Explore brand sponsorship opportunities</span></div></a>
-  </div>
-</section>
-
+<section data-sky="dawn" id="season"><h2>The season so far</h2><ol class="track" id="track"></ol></section>
+<section data-sky="night" id="inspiration-feature"><h2>Find your fire</h2><p class="lede" style="margin-top:18px">Every run is a reminder: keep showing up, keep getting stronger.</p><div class="doors">
+<a class="door" href="inspiration.html"><img src="photos/NammaRun1.jpeg" alt="Chanakya at Namma Run" loading="lazy"><div><strong>Keep showing up</strong><span>One run at a time. One stronger version at a time.</span></div></a>
+<a class="door" href="inspiration.html"><img src="photos/NammaRun2.jpeg" alt="Chanakya at Namma Run" loading="lazy"><div><strong>Find your fire</strong><span>Turn effort into energy.</span></div></a></div></section>
+<section data-sky="night" id="doors"><h2>Look around</h2><div class="doors">
+<a class="door" href="2k26.html"><img src="photos/p5.jpeg" alt="Chanakya running at an event" loading="lazy"><div><strong>2K26</strong><span>Every event of the year</span></div></a>
+<a class="door" href="accessories.html"><img src="photos/p7.jpeg" alt="Chanakya smiling after a Backyard Ultra loop" loading="lazy"><div><strong>Accessories</strong><span>Spin the kit and pop each piece out</span></div></a>
+<a class="door" href="tips.html"><img src="photos/NammaRun3.jpeg" alt="Chanakya taking part in Namma Run" loading="lazy"><div><strong>Running tips</strong><span>A beginner-friendly guide to getting started</span></div></a>
+<a class="door" href="inspiration.html"><img src="photos/p6.jpeg" alt="Chanakya on the Backyard Ultra course" loading="lazy"><div><strong>Inspiration</strong><span>Words for the miles ahead</span></div></a>
+<a class="door" href="athlete.html"><img src="photos/BMM2.jpeg" alt="Chanakya after a running event" loading="lazy"><div><strong>Athlete profile</strong><span>Live Strava stats, training and achievements</span></div></a>
+<a class="door" href="sponsor.html"><img src="photos/BMM3.jpeg" alt="Chanakya at a marathon event" loading="lazy"><div><strong>Partner with me</strong><span>Explore brand sponsorship opportunities</span></div></a>
+</div></section>
 <footer>Data from Strava. Kilometre splits are estimated from sampled GPS data and include stops.</footer>
-
-<script src="data.js"></script>
-<script src="site.js"></script>
+<script src="data.js"></script><script src="site.js"></script>
 <script>
-const C = window.CZN, n = C.daysToNext();
-document.getElementById("days").textContent = Math.max(n, 0);
-document.getElementById("nextTxt").innerHTML = (n > 0 ? "days to the " : "It's the ") + `${C.next.title}<br>${C.next.place}, ${C.next.label}`;
-document.getElementById("track").innerHTML =
-  C.events.map(e => `<li><a href="2k26.html#${e.id}"><i></i><small>${e.date}</small><b>${e.title}</b><em>${e.short}</em></a></li>`).join("") +
-  `<li class="up"><a href="2k26.html#${C.next.id}"><i></i><small>${C.next.label.replace(/ 2027$/, "")}</small><b>${C.next.title}</b><em>Up next, ${C.next.dist}</em></a></li>`;
+const C=window.CZN,n=C.daysToNext();
+document.getElementById("days").textContent=Math.max(n,0);
+document.getElementById("nextTxt").innerHTML=(n>0?"days to the ":"It's the ")+`${C.next.title}<br>${C.next.place}, ${C.next.label}`;
+document.getElementById("track").innerHTML=C.events.map(e=>`<li><a href="2k26.html#${e.id}"><i></i><small>${e.date}</small><b>${e.title}</b><em>${e.short}</em></a></li>`).join("")+`<li class="up"><a href="2k26.html#${C.next.id}"><i></i><small>${C.next.label.replace(/ 2027$/, "")}</small><b>${C.next.title}</b><em>Up next, ${C.next.dist}</em></a></li>`;
 </script>
-</body>
-</html>
+</body></html>
