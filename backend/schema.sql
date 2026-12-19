@@ -18,3 +18,8 @@ CREATE TABLE IF NOT EXISTS strava_tokens (
   scope TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS strava_oauth_states (
+  state TEXT PRIMARY KEY,
+  expires_at INTEGER NOT NULL
+);
