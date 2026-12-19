@@ -15,17 +15,17 @@ const ITEMS = [
     why: "The lightest layer for a hot start.", focusY: 2.6, dist: 4.6, anchor: [0, 2.75, .2], ex: [1.6, .95, .2] },
   { id: "shorts", key: "3", slot: "Waist", short: "Shorts", name: "Running shorts", color: "#15161b", swatch: "Black",
     desc: "Loose black shorts with room to stride out. They sit over the tights when it's cold.",
-    why: "Freedom for the hips on long efforts.", focusY: 1.9, dist: 4.4, anchor: [.14, 1.8, .16], ex: [-1.6, 1.0, .2] },
+    why: "Freedom for the hips on long efforts.", focusY: 1.9, dist: 4.4, anchor: [.14, 1.72, .2], ex: [-1.6, 1.0, .2] },
   { id: "tights", key: "4", slot: "Legs", short: "Tights", name: "Running tights", color: "#3a4256", swatch: "Graphite",
     desc: "Full-length tights for cool starts, hill work and recovery runs. Worn under the shorts at the Backyard Ultra.",
-    why: "Keeps the legs warm and the muscles snug.", focusY: 1.3, dist: 7.0, anchor: [.13, 1.15, .13], ex: [1.6, .6, .2] },
+    why: "Keeps the legs warm and the muscles snug.", focusY: 1.3, dist: 7.0, anchor: [.13, .88, .15], ex: [1.6, .6, .2] },
   { id: "socks", key: "5", slot: "Ankles", short: "Socks", name: "Running socks", color: "#f2f2ee", swatch: "White",
     desc: "Low-friction socks that stay put through thousands of steps.",
     why: "Blisters end races. These help prevent them.", focusY: .32, dist: 3.6, anchor: [.12, .34, .09], ex: [-1.6, 1.0, .2] },
   { id: "shoes", key: "6", slot: "Feet", short: "Shoes", name: C.shoes.name, color: "#f4cf20", swatch: "Black and yellow, Nike Winflo 11",
     desc: "The only pair on the Strava gear list, and worn in all three running events of 2026.",
     why: "Every race kilometre this year. Modelled in a black-and-yellow Winflo-inspired colourway.", metric: [`${C.shoes.km} km`, "Logged on Strava"], focusY: .12, dist: 3.6, anchor: [.12, .14, .27], ex: [-.95, .3, 1.4] },
-  { id: "belt", key: "7", slot: "Waist", short: "Run belt", name: "Two-pocket running belt", color: "#e8c32b", swatch: "Black stretch belt with two zip pockets", desc: "A low-profile running belt with a compact pocket for an earbud case and a larger pocket sized for a phone or a small soft flask.", why: "Carry essentials hands-free on training runs.", focusY: 2.02, dist: 3.5, anchor: [0, 2.04, .27], ex: [0, .3, 1.35] }
+  { id: "belt", key: "7", slot: "Waist", short: "Run belt", name: "Two-pocket running belt", color: "#e8c32b", swatch: "Black stretch belt with two zip pockets", desc: "A low-profile running belt with a compact pocket for an earbud case and a larger pocket sized for a phone or a small soft flask.", why: "Carry essentials hands-free on training runs.", focusY: 2.02, dist: 3.5, anchor: [0, 2.06, .31], ex: [0, .3, 1.35] }
 ];
 const POP = [0, .3, 1.45];
 
@@ -178,24 +178,25 @@ const [gGlasses, gTank, gShorts, gTights, gSocks, gShoes, gBelt] = groups;
 // tank
 {
   const m = mat(0x2f55d4, { side: T.DoubleSide });
-  const shell = mesh(new T.CylinderGeometry(.287, .227, .86, 22, 1, true), m, 0, 2.56, 0); shell.scale.z = .63; gTank.add(shell);
+  const shell = mesh(new T.CylinderGeometry(.345, .275, .88, 32, 1, false), m, 0, 2.56, 0); shell.scale.z = .74; gTank.add(shell);
   for (const s of [-1, 1]) { const st = mesh(new T.BoxGeometry(.075, .3, .05), m, s * .17, 3.06, .01); st.rotation.z = s * -.08; gTank.add(st); }
-  const hem = mesh(new T.CylinderGeometry(.231, .231, .05, 22, 1, true), mat(0xf2f2ee, { side: T.DoubleSide }), 0, 2.15, 0); hem.scale.z = .63; gTank.add(hem);
+  const hem = mesh(new T.CylinderGeometry(.278, .278, .045, 32, 1, true), m, 0, 2.13, 0); hem.scale.z = .72; gTank.add(hem);
 }
 // shorts
 {
   const m = mat(0x15161b, { side: T.DoubleSide });
-  gShorts.add(ball(.24, m, 0, 2.07, 0, 1, .72, .86));
-  for (const s of [-1, 1]) gShorts.add(limb([s * .12, 2.0, 0], [s * .135, 1.5, .02], .14, .16, m, true, 14));
+  gShorts.add(ball(.265, m, 0, 2.035, 0, 1, .72, .9));
+  for (const s of [-1, 1]) gShorts.add(limb([s * .12, 2.0, 0], [s * .135, 1.48, .02], .155, .145, m, false, 24));
 }
 // tights
 {
   const m = mat(0x3a4256);
-  gTights.add(ball(.225, m, 0, 2.04, 0, 1, .72, .82));
+  gTights.add(ball(.235, m, 0, 2.035, -.006, 1, .72, .84));
   for (const s of [-1, 1]) {
-    gTights.add(limb([s * .12, 1.98, 0], [s * .13, 1.12, .03], .113, .093, m));
-    gTights.add(ball(.094, m, s * .13, 1.12, .03));
-    gTights.add(limb([s * .13, 1.12, .03], [s * .12, .3, -.015], .093, .068, m));
+    // Continuous full-length legs remove exposed skin gaps between shorts and tights.
+    gTights.add(limb([s * .12, 1.99, 0], [s * .17, 1.18, .075], .126, .091, m, false, 24));
+    gTights.add(ball(.092, m, s * .17, 1.18, .075));
+    gTights.add(limb([s * .17, 1.18, .075], [s * .13, .28, -.015], .091, .064, m, false, 24));
   }
 }
 // socks
@@ -223,13 +224,13 @@ const [gGlasses, gTank, gShorts, gTights, gSocks, gShoes, gBelt] = groups;
 // two-pocket running belt: wraparound band, compact earbud pocket and phone/flask pocket
 {
   const band = mat(0x17191d), trim = mat(0xe8c32b), pocket = mat(0x252a31);
-  const wrap = mesh(new T.CylinderGeometry(.255, .255, .13, 36, 1, true), band, 0, 2.04, 0);
-  wrap.scale.z = .78; gBelt.add(wrap);
-  const front = mesh(new T.BoxGeometry(.42, .14, .035), pocket, 0, 2.04, .225); gBelt.add(front);
-  const small = mesh(new T.BoxGeometry(.13, .12, .055), pocket, -.19, 2.04, .25); gBelt.add(small);
-  const large = mesh(new T.BoxGeometry(.23, .12, .055), pocket, .105, 2.04, .25); gBelt.add(large);
-  for (const x of [-.19, .105]) gBelt.add(mesh(new T.BoxGeometry(.012, .012, .008), trim, x, 2.105, .282));
-  gBelt.add(mesh(new T.BoxGeometry(.34, .012, .012), trim, .0, 1.965, .246));
+  const wrap = mesh(new T.CylinderGeometry(.278, .278, .115, 48, 1, true), band, 0, 2.075, 0);
+  wrap.scale.z = .82; gBelt.add(wrap);
+  const front = mesh(new T.BoxGeometry(.40, .115, .03), pocket, 0, 2.075, .245); gBelt.add(front);
+  const small = mesh(new T.BoxGeometry(.12, .095, .045), pocket, -.17, 2.075, .268); gBelt.add(small);
+  const large = mesh(new T.BoxGeometry(.22, .095, .045), pocket, .105, 2.075, .268); gBelt.add(large);
+  for (const x of [-.17, .105]) gBelt.add(mesh(new T.BoxGeometry(.01, .01, .008), trim, x, 2.123, .296));
+  gBelt.add(mesh(new T.BoxGeometry(.32, .01, .01), trim, .0, 2.022, .276));
 }
 // turntable
 {
