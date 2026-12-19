@@ -99,6 +99,19 @@ const ball = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = mesh(new T.S
 const skin = mat(0xb87955, { roughness: .82 }); skin.userData.base = 1;
 const body = new T.Group(); model.add(body);
 body.add(ball(.21, skin, 0, 3.42, 0, .88, 1.08, 1));
+// Subtle facial structure and hair so the athlete reads as a person, not a blank mannequin.
+{
+  const hair = mat(0x24201d), eyeWhite = mat(0xf4eee5), iris = mat(0x30251f), mouth = mat(0x704238);
+  body.add(ball(.145, hair, 0, 3.55, -.025, 1.05, .55, 1.08));
+  for (const s of [-1, 1]) {
+    body.add(ball(.045, skin, s * .185, 3.4, .005, .65, 1.05, .75));
+    body.add(ball(.018, eyeWhite, s * .073, 3.455, .184, 1, .75, .5));
+    body.add(ball(.009, iris, s * .073, 3.455, .195, 1, 1, .5));
+    body.add(limb([s * .055, 3.49, .18], [s * .105, 3.49, .17], .009, .009, hair, false, 8));
+  }
+  body.add(ball(.035, skin, 0, 3.385, .19, .7, .8, .8));
+  body.add(ball(.05, mouth, 0, 3.31, .176, 1, .22, .35));
+}
 body.add(limb([0, 3.1, 0], [0, 3.28, 0], .07, .07, skin));
 const torso = mesh(new T.CylinderGeometry(.27, .21, .9, 18), skin, 0, 2.58, 0); torso.scale.z = .6; body.add(torso);
 body.add(ball(.22, skin, 0, 2.05, 0, 1, .7, .8));
