@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS bids (
+  id TEXT PRIMARY KEY,
+  brand TEXT NOT NULL,
+  contact TEXT NOT NULL,
+  email TEXT NOT NULL,
+  category TEXT NOT NULL,
+  amount_inr INTEGER NOT NULL,
+  proposal TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS bids_created_at_idx ON bids(created_at);
