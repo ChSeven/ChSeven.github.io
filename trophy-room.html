@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chanakya K S · Trophy Room · Team CZN</title><link rel="stylesheet" href="style.css">
+<style>
+main{max-width:1120px;margin:auto;padding:115px var(--pad) 80px}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.76rem;font-weight:800;opacity:.62}.hero{padding:30px 0 42px}.hero h1{font-size:clamp(3rem,9vw,7rem);line-height:.9;letter-spacing:-.055em;margin:12px 0}.hero p{max-width:55ch;opacity:.72}.summary{display:flex;flex-wrap:wrap;gap:10px;margin-top:25px}.pill{padding:10px 15px;border:1px solid #ffffff30;border-radius:99px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:24px 0}.toolbar button{border:1px solid #ffffff35;background:transparent;color:inherit;padding:10px 14px;border-radius:99px;cursor:pointer}.toolbar button[aria-pressed=true]{background:#fc4c02;color:white;border-color:#fc4c02}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.badge{padding:17px;border:1px solid #ffffff28;border-radius:17px;background:#ffffff08;min-height:185px;display:flex;flex-direction:column;gap:9px}.art{height:76px;width:76px;border-radius:22px;display:grid;place-items:center;font-size:1.7rem;font-weight:900;letter-spacing:-.04em;background:radial-gradient(circle at 35% 25%,#5ce1df,#087d8e 72%);color:#092e3a;border:4px double #b5f5ed;box-shadow:inset 0 0 0 3px #ffffff25}.badge:nth-child(3n+2) .art{background:radial-gradient(circle at 35% 25%,#ffe56a,#bd6b12 72%);color:#39220a;border-color:#fff1a9}.badge:nth-child(3n) .art{background:radial-gradient(circle at 35% 25%,#ffa27c,#a52a20 72%);color:#fff2e7;border-color:#ffd5c3}.badge strong{line-height:1.25}.badge small{opacity:.6}.note{padding:17px;border:1px dashed #ffffff45;border-radius:14px;opacity:.75;margin-top:25px}.year{font-size:1.4rem;margin:28px 0 14px}.back{display:inline-block;margin-bottom:18px}
+</style></head>
+<body><main>
+<a class="back" href="athlete.html">← Athlete profile</a>
+<p class="eyebrow">Team CZN · Chanakya K S</p><section class="hero"><h1>THE<br>TROPHY ROOM.</h1><p>Your Strava challenge collection, captured from your screen recording. A record of the miles, minutes and consistency behind the journey.</p><div class="summary"><span class="pill"><b>57</b> trophies shown for 2026</span><span class="pill"><b>2026</b> recording reviewed</span><span class="pill">Milestones + challenges</span></div></section>
+<p class="eyebrow">Filter the collection</p><div class="toolbar" id="filters"><button data-filter="all" aria-pressed="true">All</button><button data-filter="running">Running</button><button data-filter="cycling">Cycling</button><button data-filter="consistency">Consistency</button><button data-filter="brand">Partner challenges</button></div>
+<h2 class="year">2026 · Readable badges from your recording</h2><div class="grid" id="badges"></div>
+<div class="note">The recording shows a 2026 Trophy Case count of 57. The cards above transcribe the badge names and dates that were legible in the supplied 20-second recording; truncated labels are marked as shown rather than guessed. Badge artwork here is a temporary Team CZN gallery treatment, not a copy of Strava's original badge images. The video does not show the complete remaining Trophy Case, so additional screenshots or a slower full-page recording can expand this collection.</div>
+</main><script src="site.js"></script><script>
+const items=[
+["December Walk 30 km Challenge","Dec 2026","30K","running"],
+["Nike After Dark Tour Mumbai Virtual Race","Dec 2026","10K","running"],
+["December 400-minute x Runna Challenge","Dec 2026","400′","consistency"],
+["December 10K Challenge","Dec 2026","10K","running"],
+["December 5K Challenge","Dec 2026","5K","running"],
+["Osprey Challenge: Keep Going","Dec 2026","↗","brand"],
+["December Ten Days Active Challenge","Dec 2026","10×","consistency"],
+["Wiz Khalifa: Church on the Move","Nov 2026","✚","brand"],
+["Something Beats Nothing Challenge","Nov 2026","GO!","brand"],
+["November 5K Challenge","Nov 2026","5K","running"],
+["Change the Equation: Go the Distance","Nov 2026","↗","brand"],
+["November Ten Days Active Challenge","Nov 2026","10×","consistency"],
+["November 400-minute x Runna Challenge","Nov 2026","400′","consistency"],
+["Chase the Wild with HUAWEI","Oct 2026","◎","brand"],
+["October Walk 30K Steps Challenge","Oct 2026","30K","running"],
+["October 180 Minute Sweat Challenge","Oct 2026","180′","consistency"],
+["Castelli Train Like a Pro Challenge","Oct 2026","PRO","brand"],
+["ButcherBox: Fuel Your Fire Challenge","Oct 2026","BB","brand"],
+["October 10K Challenge","Oct 2026","10K","running"],
+["October Ten Days Active Challenge","Oct 2026","10×","consistency"],
+["H&S – The +Fresh Challenge","Oct 2026","+","brand"],
+["October 400-minute x Runna Challenge","Oct 2026","400′","consistency"],
+["Heidi: Find Your Freedom Challenge","Oct 2026","H","brand"],
+["October 5K Challenge","Oct 2026","5K","running"],
+["Moab: Should've Stayed Longer","Oct 2026","MOAB","brand"],
+["Sweat to Your Soundtrack","Oct 2026","♫","brand"],
+["Audible Level-Up Challenge","Oct 2026","A","brand"],
+["Team End Polio Challenge","Oct 2026","POLIO","brand"],
+["Slim&Fit – Feed Your Form Challenge","Oct 2026","240′","brand"],
+["CLIF Built in Bites Challenge","Oct 2026","CLIF","brand"],
+["Planet Fitness Move Your Way Challenge","Oct 2026","MOVE","brand"],
+["Abbott Miles to Majors","Sep 2026","★","brand"],
+["Le Col Back to Sport","Sep 2026","LE COL","brand"],
+["The Feed x Maurten Challenge","Sep 2026","MOVE 120","brand"],
+["New Balance | The 42.1 km Challenge","Sep 2026","42.1","running"],
+["September 400-minute Challenge","Sep 2026","400′","consistency"],
+["The Forge with Bandit Running","Sep 2026","B","brand"],
+["September 10K Challenge","Sep 2026","10K","running"],
+["Runna September Ten Days Active Challenge","Sep 2026","10×","consistency"],
+["No Bad Weather with Weather & Radar","Sep 2026","☀","brand"],
+["Run for Runner","Sep 2026","RUN","brand"],
+["September 5K x Brooks Challenge","Sep 2026","5K","running"],
+["Virtual New Balance 5th Avenue Mile","Sep 2026","1M","running"],
+["August 10K Challenge","Aug 2026","10K","running"],
+["August 5K Challenge","Aug 2026","5K","running"],
+["August 400-minute Challenge","Aug 2026","400′","consistency"],
+["Runna August Ten Days Active Challenge","Aug 2026","10×","consistency"],
+["100-Minute Forkful Summer Challenge","Jul 2026","100′","consistency"],
+["DICK'S Join the Run Challenge","Jul 2026","RUN","brand"],
+["July 400-minute x Runna Challenge","Jul 2026","400′","consistency"],
+["July Ten Days Active Challenge","Jul 2026","10×","consistency"],
+["July 5K Challenge","Jul 2026","5K","running"],
+["Sweat with Pride Challenge","Jun 2026","✦","brand"],
+["June 400-minute x Runna Challenge","Jun 2026","400′","consistency"],
+["June 5K x Brooks Challenge","Jun 2026","5K","running"],
+["June Ten Days Active Challenge","Jun 2026","10×","consistency"],
+["May Ten Days Active Challenge","May 2026","10×","consistency"]
+];
+const root=document.getElementById("badges");
+function render(filter){root.innerHTML=items.filter(x=>filter==="all"||x[3]===filter).map(x=>'<article class="badge"><div class="art">'+x[2]+'</div><strong>'+x[0]+'</strong><small>'+x[1]+' · Strava Trophy Case</small></article>').join("")}
+document.querySelectorAll("#filters button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#filters button").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");render(b.dataset.filter)}));render("all");
+</script></body></html>
