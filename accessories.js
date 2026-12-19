@@ -22,9 +22,9 @@ const ITEMS = [
   { id: "socks", key: "5", slot: "Ankles", short: "Socks", name: "Running socks", color: "#f2f2ee", swatch: "White",
     desc: "Low-friction socks that stay put through thousands of steps.",
     why: "Blisters end races. These help prevent them.", focusY: .32, dist: 3.6, anchor: [.12, .34, .09], ex: [-1.6, 1.0, .2] },
-  { id: "shoes", key: "6", slot: "Feet", short: "Shoes", name: C.shoes.name, color: "#f4cf20", swatch: "Black and yellow, Nike Winflo 11",
+  { id: "shoes", key: "6", slot: "Feet", short: "Shoes", name: C.shoes.name, color: "#f4cf20", swatch: "Bright orange / black Swoosh / white / teal",
     desc: "The only pair on the Strava gear list, and worn in all three running events of 2026.",
-    why: "Every race kilometre this year. Modelled in a black-and-yellow Winflo-inspired colourway.", metric: [`${C.shoes.km} km`, "Logged on Strava"], focusY: .12, dist: 3.6, anchor: [.12, .14, .27], ex: [-.95, .3, 1.4] },
+    why: "Every race kilometre this year. Modelled after your bright orange Winflo 11: black Swoosh, sculpted white midsole and teal outsole.", metric: [`${C.shoes.km} km`, "Logged on Strava"], focusY: .12, dist: 3.6, anchor: [.12, .14, .27], ex: [-.95, .3, 1.4] },
   { id: "belt", key: "7", slot: "Waist", short: "Run belt", name: "Two-pocket running belt", color: "#e8c32b", swatch: "Black stretch belt with two zip pockets", desc: "A low-profile running belt with a compact pocket for an earbud case and a larger pocket sized for a phone or a small soft flask.", why: "Carry essentials hands-free on training runs.", focusY: 2.02, dist: 3.5, anchor: [0, 2.06, .31], ex: [0, .3, 1.35] }
 ];
 const POP = [0, .3, 1.45];
@@ -207,17 +207,53 @@ const [gGlasses, gTank, gShorts, gTights, gSocks, gShoes, gBelt] = groups;
     gSocks.add(limb([s * .12, .43, -.016], [s * .12, .47, -.016], .081, .081, band, true));
   }
 }
-// shoes
+// Nike Winflo 11: layered orange engineered-mesh upper, black Swoosh,
+ // sculpted white Cushlon-style midsole, teal outsole and visible lace system.
 {
-  const up = mat(0xf26a18), sole = mat(0xf4f1e8), lace = mat(0xffc12a), accent = mat(0x08a9a2);
-  for (const s of [-1, 1]) {
-    const g = new T.Group(); g.position.x = s * .12;
-    const so = mesh(new T.CapsuleGeometry(.09, .3, 4, 10), sole, 0, .04, .09); so.rotation.x = Math.PI / 2; so.scale.set(1.1, 1, .5); g.add(so);
-    g.add(ball(.09, up, 0, .13, .08, 1, .9, 2.0));
-    g.add(mesh(new T.BoxGeometry(.025, .012, .22), accent, s * .045, .15, .1));
-    g.add(mesh(new T.BoxGeometry(.13, .025, .16), accent, 0, .105, -.14));
-    g.add(limb([0, .17, -.045], [0, .26, -.04], .08, .068, up, true));
-    const tg = mesh(new T.BoxGeometry(.07, .012, .14), lace, 0, .21, .11); tg.rotation.x = -.45; g.add(tg);
+  const upper = mat(0xf45b0a, { roughness: .88 });
+  const upperLight = mat(0xff7a20, { roughness: .92 });
+  const sole = mat(0xf1eee7, { roughness: .72 });
+  const outsole = mat(0x078f91, { roughness: .8 });
+  const swoosh = mat(0x101114, { roughness: .58 });
+  const lace = mat(0xffa13b, { roughness: .9 });
+  const trim = mat(0xe64b08);
+  for (const side of [-1, 1]) {
+    const g = new T.Group(); g.position.x = side * .12;
+    // Longitudinal orientation: toe points forward (+Z).
+    const mid = mesh(new T.CapsuleGeometry(.105, .34, 5, 20), sole, 0, .045, .065);
+    mid.rotation.x = Math.PI / 2; mid.scale.set(1.05, 1, .58); g.add(mid);
+    const rubber = mesh(new T.CapsuleGeometry(.082, .36, 4, 18), outsole, 0, .006, .075);
+    rubber.rotation.x = Math.PI / 2; rubber.scale.set(1.04, 1, .55); g.add(rubber);
+    const toe = ball(.095, upper, 0, .135, .19, .92, .88, 1.85); g.add(toe);
+    const vamp = ball(.085, upperLight, 0, .188, .045, .82, .75, 1.5); g.add(vamp);
+    const heel = ball(.09, upper, 0, .145, -.16, .92, .95, 1.0); g.add(heel);
+    const collar = mesh(new T.TorusGeometry(.075, .022, 8, 24), trim, 0, .235, -.17);
+    collar.rotation.x = Math.PI / 2; collar.scale.set(1, 1.5, 1); g.add(collar);
+    // Swoosh silhouette approximated as a tapered curved tube on the outer quarter.
+    const points = [
+      new V3(side*.088,.205,-.13), new V3(side*.091,.235,-.04),
+      new V3(side*.092,.242,.045), new V3(side*.09,.205,.14),
+      new V3(side*.085,.175,.245), new V3(side*.078,.17,.29)
+    ];
+    const swooshCurve = new T.CatmullRomCurve3(points);
+    const mark = new T.Mesh(new T.TubeGeometry(swooshCurve, 28, .018, 8, false), swoosh);
+    g.add(mark);
+    // Tongue and crossed laces.
+    const tongue = mesh(new T.BoxGeometry(.085,.025,.16), upperLight, 0,.245,.025); tongue.rotation.x=-.18; g.add(tongue);
+    for(let j=0;j<4;j++){
+      const z=.105-j*.045;
+      const laceBar=mesh(new T.BoxGeometry(.105,.012,.018),lace,0,.255-j*.006,z);
+      laceBar.rotation.y=(j%2===0?.22:-.22); g.add(laceBar);
+      for(const x of [-.052,.052]) g.add(ball(.009,trim,x,.247-j*.006,z));
+    }
+    // Orange eyestay overlays and mesh ventilation dots.
+    for(const sideX of [-1,1]){
+      const eyestay=mesh(new T.BoxGeometry(.018,.018,.19),upperLight,sideX*.064,.226,.04);
+      eyestay.rotation.y=sideX*.16; g.add(eyestay);
+      for(let k=0;k<5;k++) g.add(ball(.004,trim,sideX*.071,.18,.13-k*.045));
+    }
+    // White sculpted foam sidewall and teal rubber toe/heel flashes.
+    g.add(mesh(new T.BoxGeometry(.09,.018,.29),sole,side*.035,.08,.01));
     gShoes.add(g);
   }
 }
