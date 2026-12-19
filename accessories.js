@@ -96,7 +96,7 @@ function limb(a, b, r1, r2, m, open = false, seg = 12) {
 const ball = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = mesh(new T.SphereGeometry(r, 24, 18), m, x, y, z); o.scale.set(sx, sy, sz); return o; };
 
 // Athlete body: softer anatomical volumes, articulated joints and a relaxed running stance.
-const skin = mat(0xb87955, { roughness: .88 });
+const skin = mat(0x986044, { roughness: .92 });
 const body = new T.Group(); model.add(body);
 const hair = mat(0x211b19), eyeWhite = mat(0xf3ece3), iris = mat(0x34251f), brow = mat(0x33231d);
 const lip = mat(0x704238), shadow = mat(0x754b3d);
@@ -104,34 +104,39 @@ const skinDetail = mat(0x98664f);
 const addLimb = (a,b,r1,r2,material,seg=18) => body.add(limb(a,b,r1,r2,material,false,seg));
 const addJoint = (x,y,z,sx,sy,sz) => body.add(ball(1,skin,x,y,z,sx,sy,sz));
 // Head with jaw, cheekbones, ears, nose and facial landmarks.
-addJoint(0,3.43,0,.205,.255,.19);
-addJoint(0,3.315,.025,.145,.13,.16);
+addJoint(0,3.43,0,.222,.255,.195);
+addJoint(0,3.315,.025,.16,.135,.17);
 for(const s of [-1,1]){
-  addJoint(s*.165,3.42,0,.042,.065,.045);
-  addJoint(s*.105,3.405,.12,.068,.085,.065);
+  addJoint(s*.178,3.42,0,.045,.067,.05);
+  addJoint(s*.108,3.405,.12,.075,.088,.066);
   addJoint(s*.075,3.46,.164,.034,.022,.014);
   addJoint(s*.075,3.458,.177,.012,.012,.008);
   addLimb([s*.045,3.49,.172],[s*.105,3.49,.163],.012,.009,brow,10);
   addJoint(s*.073,3.46,.181,.009,.011,.006);
   addJoint(s*.078,3.39,.168,.012,.009,.007);
 }
-addJoint(0,3.395,.18,.026,.035,.04);
-addJoint(0,3.315,.163,.048,.012,.018);
-addJoint(0,3.555,-.015,.19,.09,.18);
+addLimb([0,3.46,.17],[0,3.36,.205],.024,.018,skin,12);
+addJoint(0,3.35,.207,.037,.025,.025);
+addJoint(0,3.315,.178,.055,.012,.014);
+addJoint(0,3.285,.17,.065,.025,.012);
+addJoint(0,3.555,-.015,.205,.085,.19);
+const hairCap = mesh(new T.SphereGeometry(1,32,20,0,Math.PI*2,0,Math.PI*.56),hair,0,3.57,-.012);
+hairCap.scale.set(.224,.16,.205); body.add(hairCap);
+for(const s of [-1,1]){ addJoint(s*.188,3.525,-.005,.035,.09,.15); addJoint(s*.13,3.65,.005,.11,.065,.15); }
 addJoint(0,3.59,-.035,.17,.065,.16);
 // Neck and torso: tapered waist, broad upper chest and defined shoulders.
 addLimb([0,3.18,0],[0,3.29,0],.075,.082,skin);
-addJoint(0,2.64,0,.285,.48,.17);
-addJoint(0,2.83,.012,.285,.255,.18);
-addJoint(0,2.45,.008,.225,.29,.145);
+addJoint(0,2.64,0,.315,.49,.19);
+addJoint(0,2.83,.012,.32,.255,.195);
+addJoint(0,2.45,.008,.255,.29,.16);
 addJoint(0,2.12,0,.225,.16,.15);
 for(const s of [-1,1]){
-  addJoint(s*.275,2.96,0,.135,.16,.15);
+  addJoint(s*.305,2.96,0,.15,.17,.16);
   addJoint(s*.19,2.72,.125,.11,.16,.055);
   // Upper arm, elbow and forearm are separated by soft joint volumes.
-  addLimb([s*.31,2.94,0],[s*.43,2.55,.09],.09,.073,skin);
-  addJoint(s*.43,2.55,.09,.078,.082,.078);
-  addLimb([s*.43,2.55,.09],[s*.34,2.22,.28],.073,.052,skin);
+  addLimb([s*.34,2.94,0],[s*.46,2.55,.09],.105,.083,skin);
+  addJoint(s*.46,2.55,.09,.086,.09,.084);
+  addLimb([s*.46,2.55,.09],[s*.37,2.22,.28],.083,.06,skin);
   addJoint(s*.34,2.22,.28,.055,.075,.055);
   // Palm and fingers; one hand sits slightly forward in a natural running carriage.
   addJoint(s*.34,2.12,.31,.072,.105,.045);
@@ -141,10 +146,10 @@ for(const s of [-1,1]){
   }
   addLimb([s*.29,2.14,.33],[s*.25,2.085,.38],.018,.012,skin,8);
   // Hip, thigh, kneecap and calf, with a slight stagger to suggest forward motion.
-  addJoint(s*.125,2.02,0,.135,.18,.13);
-  addLimb([s*.13,1.99,0],[s*.16,1.18,.075],.125,.082,skin);
-  addJoint(s*.16,1.18,.075,.086,.095,.09);
-  addLimb([s*.16,1.18,.075],[s*.13,.28,-.015],.082,.052,skin);
+  addJoint(s*.14,2.02,0,.15,.19,.145);
+  addLimb([s*.14,1.99,0],[s*.17,1.18,.075],.145,.095,skin);
+  addJoint(s*.17,1.18,.075,.096,.10,.095);
+  addLimb([s*.17,1.18,.075],[s*.14,.28,-.015],.095,.06,skin);
   addJoint(s*.13,.28,-.015,.055,.075,.06);
   addJoint(s*.13,.12,.095,.085,.075,.17);
 }
@@ -203,7 +208,7 @@ const [gGlasses, gTank, gShorts, gTights, gSocks, gShoes, gBelt] = groups;
 }
 // shoes
 {
-  const up = mat(0x17191d), sole = mat(0xf4f1e8), lace = mat(0xf2cf24), accent = mat(0xf2cf24);
+  const up = mat(0xf26a18), sole = mat(0xf4f1e8), lace = mat(0xffc12a), accent = mat(0x08a9a2);
   for (const s of [-1, 1]) {
     const g = new T.Group(); g.position.x = s * .12;
     const so = mesh(new T.CapsuleGeometry(.09, .3, 4, 10), sole, 0, .04, .09); so.rotation.x = Math.PI / 2; so.scale.set(1.1, 1, .5); g.add(so);
