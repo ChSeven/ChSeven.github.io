@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" data-sky="next">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team CZN</title>
+<meta name="description" content="Endurance training out of Bengaluru. Every event of 2026, and the Tuffman Half Marathon next.">
+<link rel="stylesheet" href="style.css">
+<style>
+.mark{font-size:clamp(4rem,min(25vw,24svh),17rem);font-stretch:118%;animation:stretch 1.4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes stretch{from{font-stretch:62%;font-weight:300}}
+.hero{min-height:100svh;padding:88px var(--pad) var(--pad);display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+.row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px 48px}
+.lede{max-width:34ch;font-size:clamp(1.1rem,2.2vw,1.6rem);line-height:1.35}
+.next{display:flex;align-items:flex-end;gap:18px;text-decoration:none}
+.days{font-size:clamp(5rem,min(17vw,22svh),12rem);font-weight:850;font-stretch:75%;line-height:.8;font-variant-numeric:tabular-nums}
+.next span+span{max-width:16ch;padding-bottom:.4em;font-weight:600;line-height:1.25}
+.next:hover span+span{text-decoration:underline;text-underline-offset:4px}
+
+section{padding:clamp(72px,12vh,150px) var(--pad)}
+.track{list-style:none;padding:0;margin-top:56px;display:grid;grid-template-columns:repeat(5,1fr)}
+.track li{position:relative;padding:44px 12px 0 0}
+.track li::before{content:"";position:absolute;left:0;right:0;top:10px;height:3px;background:var(--ink)}
+.track li:first-child::before{left:10px}
+.track a{text-decoration:none;display:block}
+.track i{position:absolute;left:0;top:0;width:23px;height:23px;border-radius:50%;background:var(--ink);border:3px solid var(--ink)}
+.track .up i{background:var(--bg)}
+.track .up::before{display:none}
+.track li:nth-last-child(2)::before{background:repeating-linear-gradient(90deg,var(--ink) 0 10px,transparent 10px 18px)}
+.track b{display:block;font-size:clamp(1.1rem,1.8vw,1.6rem);font-weight:800;line-height:1.1}
+.track small{display:block;opacity:.75;font-size:.9rem;margin-bottom:6px}
+.track em{font-style:normal;opacity:.85}
+.track a:hover b{text-decoration:underline;text-underline-offset:4px}
+@media (max-width:700px){
+  .track{grid-template-columns:1fr}
+  .track li{padding:0 0 36px 44px}
+  .track li::before{left:10px;right:auto;top:0;bottom:0;width:3px;height:auto}
+  .track li:first-child::before{top:10px}
+  .track li:nth-last-child(2)::before{background:repeating-linear-gradient(180deg,var(--ink) 0 10px,transparent 10px 18px)}
+  .track li:last-child{padding-bottom:0}
+}
+
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:48px}
+.door{position:relative;display:flex;align-items:flex-end;min-height:min(70svh,560px);overflow:hidden;border-radius:clamp(120px,24vw,260px) clamp(120px,24vw,260px) 24px 24px;text-decoration:none;color:#fff;background:#10131f}
+.door img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.door:hover img,.door:focus-visible img{transform:scale(1.06)}
+.door div{position:relative;width:100%;padding:90px 24px 26px;background:linear-gradient(transparent,#000d)}
+.door strong{display:block;font-size:clamp(2.4rem,6vw,4.6rem);font-weight:850;font-stretch:100%;line-height:.95}
+.door span{display:block;margin-top:6px;opacity:.9}
+</style>
+</head>
+<body>
+<header class="hero" data-sky="next">
+  <div class="row">
+    <h1 class="mark">Team<br>CZN</h1>
+    <a class="next" href="2k26.html#tuffman" aria-label="Next race: Tuffman Half Marathon">
+      <span class="days" id="days">0</span>
+      <span id="nextTxt"></span>
+    </a>
+  </div>
+  <p class="lede">Endurance training out of Bengaluru. Four events done in 2026, and a half marathon up next.</p>
+</header>
+
+<section data-sky="dawn" id="season">
+  <h2>The season so far</h2>
+  <ol class="track" id="track"></ol>
+</section>
+
+<section data-sky="night" id="doors">
+  <h2>Look around</h2>
+  <div class="doors">
+    <a class="door" href="2k26.html"><img src="photos/p5.jpeg" alt="" loading="lazy"><div><strong>2K26</strong><span>Every event of the year</span></div></a>
+    <a class="door" href="accessories.html"><img src="photos/kit-poster.jpg" alt="" loading="lazy"><div><strong>Accessories</strong><span>Spin the kit and pop each piece out</span></div></a>
+  </div>
+</section>
+
+<footer>Data from Strava. Kilometre splits are estimated from sampled GPS data and include stops.</footer>
+
+<script src="data.js"></script>
+<script src="site.js"></script>
+<script>
+const C = window.CZN, n = C.daysToNext();
+document.getElementById("days").textContent = Math.max(n, 0);
+document.getElementById("nextTxt").innerHTML = (n > 0 ? "days to the " : "It's the ") + `${C.next.title}<br>${C.next.place}, ${C.next.label}`;
+document.getElementById("track").innerHTML =
+  C.events.map(e => `<li><a href="2k26.html#${e.id}"><i></i><small>${e.date}</small><b>${e.title}</b><em>${e.short}</em></a></li>`).join("") +
+  `<li class="up"><a href="2k26.html#${C.next.id}"><i></i><small>${C.next.label.replace(/ 2027$/, "")}</small><b>${C.next.title}</b><em>Up next, ${C.next.dist}</em></a></li>`;
+</script>
+</body>
+</html>

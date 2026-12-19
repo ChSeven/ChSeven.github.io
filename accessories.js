@@ -1,0 +1,303 @@
+(() => {
+"use strict";
+const C = window.CZN, $ = s => document.querySelector(s);
+const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const TAU = Math.PI * 2;
+
+// ---- the kit. Edit names, colours and text here. -------------------------
+// ex = where the piece floats in "explode" view, pop = single pop-out.
+const ITEMS = [
+  { id: "glasses", key: "1", slot: "Eyes", short: "Glasses", name: "Sport sunglasses", color: "#ff8a2a", swatch: "Mirrored orange lenses",
+    desc: "Wraparound mirrored lenses that cut glare on bright road and trail miles. They show up in the Namma Run and Backyard Ultra photos.",
+    why: "Keeps squinting off the clock when the sun is up.", focusY: 3.4, dist: 3.4, anchor: [0, 3.46, .26], ex: [0, .75, 1.2] },
+  { id: "tank", key: "2", slot: "Torso", short: "Tank", name: "Running tank", color: "#2f55d4", swatch: "Blue for the morning races",
+    desc: "A sleeveless top that leaves the shoulders free and lets heat out. Blue at Namma Run, white for the midnight run.",
+    why: "The lightest layer for a hot start.", focusY: 2.6, dist: 4.6, anchor: [0, 2.75, .2], ex: [1.6, .95, .2] },
+  { id: "shorts", key: "3", slot: "Waist", short: "Shorts", name: "Running shorts", color: "#15161b", swatch: "Black",
+    desc: "Loose black shorts with room to stride out. They sit over the tights when it's cold.",
+    why: "Freedom for the hips on long efforts.", focusY: 1.9, dist: 4.4, anchor: [.14, 1.8, .16], ex: [-1.6, 1.0, .2] },
+  { id: "tights", key: "4", slot: "Legs", short: "Tights", name: "Running tights", color: "#3a4256", swatch: "Graphite",
+    desc: "Full-length tights for cool starts, hill work and recovery runs. Worn under the shorts at the Backyard Ultra.",
+    why: "Keeps the legs warm and the muscles snug.", focusY: 1.3, dist: 7.0, anchor: [.13, 1.15, .13], ex: [1.6, .6, .2] },
+  { id: "socks", key: "5", slot: "Ankles", short: "Socks", name: "Running socks", color: "#f2f2ee", swatch: "White",
+    desc: "Low-friction socks that stay put through thousands of steps.",
+    why: "Blisters end races. These help prevent them.", focusY: .32, dist: 3.6, anchor: [.12, .34, .09], ex: [-1.6, 1.0, .2] },
+  { id: "shoes", key: "6", slot: "Feet", short: "Shoes", name: C.shoes.name, color: "#ff7a1a", swatch: "Orange, UK 10",
+    desc: "The only pair on the Strava gear list, and worn in all three running events of 2026.",
+    why: "Every race kilometre this year.", metric: [`${C.shoes.km} km`, "Logged on Strava"], focusY: .12, dist: 3.6, anchor: [.12, .14, .27], ex: [-.95, .3, 1.4] }
+];
+const POP = [0, .3, 1.45];
+
+// ---- selection state and the cards (these work without WebGL) -----------
+let sel = null, explode = false, gl = null;
+const hotbar = $("#hotbar"), card = $("#card");
+hotbar.innerHTML = ITEMS.map((it, i) => `<button class="slot" style="--c:${it.color}" data-i="${i}" aria-pressed="false" aria-label="${it.short}, ${it.slot} slot"><i></i>${it.short}<kbd>${it.key}</kbd></button>`).join("");
+
+function renderCard() {
+  if (sel === null) { card.hidden = true; return; }
+  const it = ITEMS[sel];
+  card.style.setProperty("--c", it.color);
+  card.innerHTML = `<div class="slotname"><i></i>${it.slot} slot, ${it.swatch}</div>
+    <h2>${it.name}</h2><p>${it.desc}</p><p>${it.why}</p>
+    ${it.metric ? `<dl><div><dt>${it.metric[1]}</dt><dd>${it.metric[0]}</dd></div></dl>` : ""}
+    <div class="nav"><button class="btn" data-go="-1">Previous</button><button class="btn" data-go="1">Next</button><button class="btn" data-go="x">Close</button></div>`;
+  card.hidden = false;
+  card.classList.remove("show"); void card.offsetWidth; card.classList.add("show");
+}
+function syncUI() {
+  hotbar.querySelectorAll(".slot").forEach((b, i) => b.setAttribute("aria-pressed", i === sel));
+  $("#explode").setAttribute("aria-pressed", explode);
+}
+function select(i) {
+  sel = (i === null) ? null : (i + ITEMS.length) % ITEMS.length;
+  if (sel !== null && gl) gl.snap();
+  renderCard(); syncUI();
+}
+hotbar.addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b) select(+b.dataset.i === sel ? null : +b.dataset.i); });
+card.addEventListener("click", e => { const g = e.target.dataset.go; if (!g) return; select(g === "x" ? null : sel + +g); });
+$("#explode").addEventListener("click", () => { explode = !explode; syncUI(); });
+$("#reset").addEventListener("click", () => { explode = false; select(null); if (gl) gl.reset(); });
+addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const n = ITEMS.findIndex(it => it.key === e.key);
+  if (n >= 0) select(n === sel ? null : n);
+  else if (e.key === "e" || e.key === "E") { explode = !explode; syncUI(); }
+  else if (e.key === "Escape") { explode = false; select(null); }
+});
+
+// ---- the 3D scene ---------------------------------------------------------
+function supportsGL() {
+  try { const c = document.createElement("canvas"); return !!(window.THREE && (c.getContext("webgl2") || c.getContext("webgl"))); } catch (e) { return false; }
+}
+if (!supportsGL()) { document.body.classList.add("nogl"); return; }
+
+const T = window.THREE, V3 = T.Vector3;
+const canvas = $("#c"), stage = $("#stage");
+const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new T.Scene();
+const cam = new T.PerspectiveCamera(32, 1, .1, 100);
+scene.add(new T.HemisphereLight(0xcfd8ff, 0x1a1f33, .9));
+const key = new T.DirectionalLight(0xffffff, 1.1); key.position.set(2, 4, 4); scene.add(key);
+const rim = new T.DirectionalLight(0xff8a3a, .9); rim.position.set(-3, 2, -4); scene.add(rim);
+
+const model = new T.Group(); scene.add(model);
+const mat = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .75, metalness: 0, flatShading: true, ...o });
+const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); return o; };
+function limb(a, b, r1, r2, m, open = false, seg = 12) {
+  a = new V3(...a); b = new V3(...b);
+  const d = b.clone().sub(a), g = new T.CylinderGeometry(r2, r1, d.length(), seg, 1, open);
+  const o = new T.Mesh(g, m);
+  o.position.copy(a).add(b).multiplyScalar(.5);
+  o.quaternion.setFromUnitVectors(new V3(0, 1, 0), d.normalize());
+  return o;
+}
+const ball = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = mesh(new T.SphereGeometry(r, 14, 10), m, x, y, z); o.scale.set(sx, sy, sz); return o; };
+
+// mannequin
+const skin = mat(0x9aa3b8, { roughness: .9 }); skin.userData.base = 1;
+const body = new T.Group(); model.add(body);
+body.add(ball(.21, skin, 0, 3.42, 0, .88, 1.08, 1));
+body.add(limb([0, 3.1, 0], [0, 3.28, 0], .07, .07, skin));
+const torso = mesh(new T.CylinderGeometry(.27, .21, .9, 18), skin, 0, 2.58, 0); torso.scale.z = .6; body.add(torso);
+body.add(ball(.22, skin, 0, 2.05, 0, 1, .7, .8));
+for (const s of [-1, 1]) {
+  body.add(ball(.1, skin, s * .3, 2.95, 0));
+  body.add(limb([s * .31, 2.93, 0], [s * .42, 2.38, .02], .065, .055, skin));
+  body.add(ball(.055, skin, s * .42, 2.38, .02));
+  body.add(limb([s * .42, 2.38, .02], [s * .46, 1.88, .12], .055, .042, skin));
+  body.add(ball(.06, skin, s * .46, 1.84, .13));
+  body.add(limb([s * .12, 1.98, 0], [s * .13, 1.12, .03], .105, .085, skin));
+  body.add(ball(.085, skin, s * .13, 1.12, .03));
+  body.add(limb([s * .13, 1.12, .03], [s * .12, .22, -.02], .085, .05, skin));
+  body.add(ball(.07, skin, s * .12, .1, .07, 1, .7, 2.2));
+}
+
+// accessories, each in its own group so it can pop out
+const groups = ITEMS.map(() => new T.Group());
+groups.forEach(g => model.add(g));
+const [gGlasses, gTank, gShorts, gTights, gSocks, gShoes] = groups;
+
+// glasses
+{
+  const frame = mat(0x14161c), lens = new T.MeshPhongMaterial({ color: 0xff8a1f, specular: 0xffffff, shininess: 120, transparent: true, opacity: .92 });
+  for (const s of [-1, 1]) {
+    const l = mesh(new T.CylinderGeometry(.09, .09, .012, 20), lens, s * .1, 3.45, .21);
+    l.rotation.set(Math.PI / 2, 0, 0); l.rotation.y = s * .25; l.scale.set(1.2, 1, .82); gGlasses.add(l);
+    const r = mesh(new T.TorusGeometry(.095, .01, 6, 20), frame, s * .1, 3.45, .213);
+    r.scale.set(1.2, .82, 1); r.rotation.y = s * .25; gGlasses.add(r);
+    const t = mesh(new T.BoxGeometry(.012, .014, .24), frame, s * .205, 3.45, .1); t.rotation.y = s * -.12; gGlasses.add(t);
+  }
+  gGlasses.add(mesh(new T.BoxGeometry(.06, .014, .014), frame, 0, 3.46, .22));
+}
+// tank
+{
+  const m = mat(0x2f55d4, { side: T.DoubleSide });
+  const shell = mesh(new T.CylinderGeometry(.287, .227, .86, 22, 1, true), m, 0, 2.56, 0); shell.scale.z = .63; gTank.add(shell);
+  for (const s of [-1, 1]) { const st = mesh(new T.BoxGeometry(.075, .3, .05), m, s * .17, 3.06, .01); st.rotation.z = s * -.08; gTank.add(st); }
+  const hem = mesh(new T.CylinderGeometry(.231, .231, .05, 22, 1, true), mat(0xf2f2ee, { side: T.DoubleSide }), 0, 2.15, 0); hem.scale.z = .63; gTank.add(hem);
+}
+// shorts
+{
+  const m = mat(0x15161b, { side: T.DoubleSide });
+  gShorts.add(ball(.24, m, 0, 2.07, 0, 1, .72, .86));
+  for (const s of [-1, 1]) gShorts.add(limb([s * .12, 2.0, 0], [s * .135, 1.5, .02], .14, .16, m, true, 14));
+}
+// tights
+{
+  const m = mat(0x3a4256);
+  gTights.add(ball(.225, m, 0, 2.04, 0, 1, .72, .82));
+  for (const s of [-1, 1]) {
+    gTights.add(limb([s * .12, 1.98, 0], [s * .13, 1.12, .03], .113, .093, m));
+    gTights.add(ball(.094, m, s * .13, 1.12, .03));
+    gTights.add(limb([s * .13, 1.12, .03], [s * .12, .3, -.015], .093, .068, m));
+  }
+}
+// socks
+{
+  const m = mat(0xf2f2ee, { side: T.DoubleSide }), band = mat(0x9aa0aa);
+  for (const s of [-1, 1]) {
+    gSocks.add(limb([s * .12, .1, -.01], [s * .12, .46, -.016], .079, .075, m, true));
+    gSocks.add(limb([s * .12, .43, -.016], [s * .12, .47, -.016], .081, .081, band, true));
+  }
+}
+// shoes
+{
+  const up = mat(0xff7a1a), sole = mat(0xf4f4f0), lace = mat(0xffffff);
+  for (const s of [-1, 1]) {
+    const g = new T.Group(); g.position.x = s * .12;
+    const so = mesh(new T.CapsuleGeometry(.09, .3, 4, 10), sole, 0, .04, .09); so.rotation.x = Math.PI / 2; so.scale.set(1.1, 1, .5); g.add(so);
+    g.add(ball(.09, up, 0, .13, .08, 1, .9, 2.0));
+    g.add(limb([0, .17, -.045], [0, .26, -.04], .08, .068, up, true));
+    const tg = mesh(new T.BoxGeometry(.07, .012, .14), lace, 0, .21, .11); tg.rotation.x = -.45; g.add(tg);
+    gShoes.add(g);
+  }
+}
+// turntable
+{
+  const base = mesh(new T.CylinderGeometry(1.5, 1.6, .12, 56), mat(0x161b2b, { flatShading: false }), 0, -.06, 0);
+  const ring = mesh(new T.TorusGeometry(1.45, .022, 8, 80), new T.MeshBasicMaterial({ color: 0xff6a1f }), 0, .005, 0); ring.rotation.x = Math.PI / 2;
+  model.add(base, ring);
+}
+
+// per-item materials (so non-selected pieces can fade) and pick targets
+const picks = [];
+const state = ITEMS.map((it, i) => {
+  const mats = new Set();
+  groups[i].traverse(o => { if (o.isMesh) { o.userData.idx = i; picks.push(o); mats.add(o.material); } });
+  mats.forEach(m => { m.userData.base = m.opacity; });
+  return { cur: new V3(), scale: 1, spin: 0, op: 1, mats: [...mats] };
+});
+
+// dots that float over each piece
+const dotsEl = $("#dots");
+dotsEl.innerHTML = ITEMS.map(it => `<span class="dot" style="--c:${it.color}"></span>`).join("");
+const dots = [...dotsEl.children];
+
+// ---- camera + input ---------------------------------------------------------
+let w = 1, h = 1, rotY = .5, vel = 0, elev = .12, dragging = false, moved = 0, px = 0, py = 0;
+let lastInput = -1e9, snapUntil = 0, dist = 8, last = performance.now();
+const look = new V3(0, 1.95, 0), tgt = new V3(), ray = new T.Raycaster(), ndc = new T.Vector2();
+const tanH = Math.tan(T.MathUtils.degToRad(cam.fov / 2));
+const fit = (halfH, halfW) => Math.max(halfH / tanH, halfW / (tanH * (w / h)));
+
+function resize() {
+  w = stage.clientWidth; h = stage.clientHeight;
+  renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage); resize();
+
+canvas.addEventListener("pointerdown", e => {
+  dragging = true; moved = 0; px = e.clientX; py = e.clientY; vel = 0; lastInput = performance.now();
+  canvas.setPointerCapture(e.pointerId); canvas.style.cursor = "grabbing";
+});
+canvas.addEventListener("pointermove", e => {
+  if (!dragging) return;
+  const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY;
+  moved += Math.abs(dx) + Math.abs(dy);
+  rotY += dx * .011; vel = dx * .011;
+  elev = Math.max(-.12, Math.min(.5, elev + dy * .004));
+  lastInput = performance.now();
+});
+const endDrag = e => {
+  if (!dragging) return; dragging = false; canvas.style.cursor = "grab";
+  if (moved < 6 && e.type === "pointerup") {
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, cam);
+    const hit = ray.intersectObjects(picks, false)[0];
+    if (hit) { const i = hit.object.userData.idx; select(i === sel && !explode ? null : i); } else select(null);
+  }
+};
+canvas.addEventListener("pointerup", endDrag); canvas.addEventListener("pointercancel", endDrag);
+canvas.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") { rotY -= .18; lastInput = performance.now(); }
+  if (e.key === "ArrowRight") { rotY += .18; lastInput = performance.now(); }
+});
+// dots ignore the pointer; clicks reach the canvas and the raycaster picks the piece.
+
+gl = {
+  snap() { snapUntil = performance.now() + 1500; },
+  reset() { rotY = Math.round(rotY / TAU) * TAU + .5; elev = .12; vel = 0; }
+};
+
+// ---- animation loop ----------------------------------------------------------
+const tmp = new V3(), center = new V3();
+function frame(t) {
+  const dt = Math.min(.05, (t - last) / 1000); last = t;
+  const ease = 1 - Math.pow(.001, dt);
+
+  if (!dragging) {
+    if (Math.abs(vel) > 1e-4) { rotY += vel; vel *= .93; }
+    else if (t < snapUntil) rotY += (Math.round(rotY / TAU) * TAU - rotY) * Math.min(1, dt * 5);
+    else if (sel === null && !explode && !reduce && t - lastInput > 2500) rotY += dt * .35;
+  }
+  model.rotation.y = rotY;
+
+  const narrow = Math.min(1, Math.max(.6, (w / h) / .9));
+  ITEMS.forEach((it, i) => {
+    const s = state[i], g = groups[i];
+    const popped = sel === i && !explode;
+    const off = explode ? tmp.set(it.ex[0] * narrow, it.ex[1], it.ex[2]) : popped ? tmp.set(...POP) : tmp.set(0, 0, 0);
+    s.cur.lerp(off, ease);
+    const bob = (popped || explode) && !reduce ? Math.sin(t / 700 + i) * .035 : 0;
+    g.position.set(s.cur.x, s.cur.y + bob, s.cur.z);
+    const sc = (sel === i ? 1.07 : 1); s.scale += (sc - s.scale) * ease; g.scale.setScalar(s.scale);
+    const spinT = popped && !reduce ? Math.sin(t / 900) * .4 : 0; s.spin += (spinT - s.spin) * ease; g.rotation.y = s.spin;
+    const opT = (sel !== null && sel !== i && !explode) ? .16 : 1; s.op += (opT - s.op) * ease;
+    s.mats.forEach(m => { m.opacity = m.userData.base * s.op; m.transparent = m.userData.base < 1 || s.op < .99; });
+  });
+
+  const bodyT = (sel !== null && !explode) ? .35 : 1; skin.opacity += (bodyT - skin.opacity) * ease; skin.transparent = skin.opacity < .99;
+  stage.classList.toggle("sel", sel !== null);
+
+  // camera framing
+  let halfH, halfW, ly, d;
+  if (explode) { halfH = 2.8; halfW = 1.05 + 1.35 * narrow; ly = 2.05; d = fit(halfH, halfW); }
+  else if (sel !== null) { ly = ITEMS[sel].focusY + POP[1]; d = Math.max(ITEMS[sel].dist, fit(0, 1.05)) + POP[2]; }
+  else { ly = 1.95; d = fit(w / h < .8 ? 2.9 : 2.45, 1.05); }
+  const cardOpen = sel !== null, wide = w / h > 1.15;
+  const visH = 2 * d * tanH, visW = visH * (w / h);
+  tgt.set(cardOpen && wide ? visW * .17 : 0, ly - (cardOpen && !wide ? visH * .17 : wide ? visH * .07 : 0), 0);
+  look.lerp(tgt, ease); dist += (d - dist) * ease;
+  cam.position.set(look.x, look.y + Math.sin(elev) * dist, look.z + Math.cos(elev) * dist);
+  cam.lookAt(look);
+  renderer.render(scene, cam);
+
+  // dots follow their piece and fade when it is behind the runner
+  cam.updateMatrixWorld(); model.updateMatrixWorld(true);
+  center.set(0, 1.9, 0).applyMatrix4(model.matrixWorld).applyMatrix4(cam.matrixWorldInverse);
+  const show = sel === null && !explode;
+  ITEMS.forEach((it, i) => {
+    const p = tmp.set(...it.anchor); groups[i].localToWorld(p);
+    const cs = p.clone().applyMatrix4(cam.matrixWorldInverse);
+    p.project(cam);
+    const d = dots[i];
+    d.style.transform = `translate(${(p.x * .5 + .5) * w}px,${(-p.y * .5 + .5) * h}px)`;
+    d.style.opacity = show ? (cs.z > center.z ? 1 : .2) : 0;
+  });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__czn = { select, setRot: v => { rotY = v; lastInput = 1e12; } }; // hook for automated checks
+})();

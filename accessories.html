@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-sky="arena">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accessories · Team CZN</title>
+<meta name="description" content="Spin the race kit and pop each piece out: glasses, tank, shorts, tights, socks and shoes.">
+<link rel="stylesheet" href="style.css">
+<style>
+body{overflow:hidden}
+.stage{position:relative;height:100svh;min-height:560px;background:radial-gradient(ellipse at 50% 38%,#25305a 0%,#0d111c 68%)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-4px}
+.hud{position:absolute;left:var(--pad);top:76px;max-width:30ch;pointer-events:none}
+.hud h1{font-size:clamp(2.4rem,6vw,4.4rem);font-stretch:112%}
+.hud p{margin-top:10px;opacity:.8;font-size:.95rem;line-height:1.4}
+.tools{display:flex;gap:8px;margin-top:16px;pointer-events:auto}
+.btn{font:inherit;font-size:.9rem;color:var(--ink);background:#ffffff1f;border:1px solid #ffffff40;border-radius:99px;padding:8px 16px;cursor:pointer;backdrop-filter:blur(6px)}
+.btn:hover{background:#ffffff33}
+.btn[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#1a0900;font-weight:700}
+.dots{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.dot{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px;border-radius:50%;background:color-mix(in srgb,var(--c) 55%,#fff);border:3px solid #fff;box-shadow:0 0 0 0 var(--c);animation:ping 2.4s ease-out infinite;transition:opacity .25s}
+@keyframes ping{70%,100%{box-shadow:0 0 0 14px #0000}}
+
+.hotbar{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));translate:-50% 0;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:min(720px,calc(100vw - 16px));padding:6px;border-radius:22px;background:#0d1117d9;backdrop-filter:blur(10px)}
+.slot{font:inherit;color:#fff;background:#ffffff12;border:2px solid transparent;border-radius:16px;min-height:60px;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.8rem;line-height:1.1}
+.slot:hover{background:#ffffff26}
+.slot[aria-pressed=true]{border-color:var(--c);background:#ffffff26}
+.slot i{width:14px;height:14px;border-radius:50%;background:var(--c);border:2px solid #fff}
+.slot kbd{font:inherit;font-size:.7rem;opacity:.6}
+@media (max-width:560px){.slot{font-size:.68rem;min-height:56px}.slot kbd{display:none}}
+
+.card{position:absolute;right:var(--pad);top:84px;bottom:112px;width:min(380px,34vw);min-width:300px;display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:24px;background:#0d1117e6;border:1px solid #ffffff26;backdrop-filter:blur(12px);color:#fff;overflow:auto}
+.card[hidden]{display:none}
+.card.show{animation:cardin .45s cubic-bezier(.2,.9,.2,1)}
+@keyframes cardin{from{opacity:0;transform:translateX(28px) scale(.97)}}
+.card .slotname{display:flex;align-items:center;gap:10px;opacity:.85;font-size:.9rem}
+.card .slotname i{width:14px;height:14px;border-radius:50%;background:var(--c);border:2px solid #fff}
+.card h2{font-size:clamp(2rem,4vw,2.8rem);max-width:none;line-height:1}
+.card p{font-size:.95rem;line-height:1.5;opacity:.92}
+.card dl{display:flex;flex-direction:column-reverse;margin-top:4px}
+.card dd{font-size:2.2rem;font-weight:800;font-stretch:75%;line-height:1}
+.card dt{opacity:.7;font-size:.85rem}
+.card .nav{display:flex;gap:8px;margin-top:auto}
+.card .btn{flex:1}
+@media (max-width:820px){
+  .hud{top:68px}.hud p{display:none}
+  .card{left:12px;right:12px;top:auto;bottom:84px;width:auto;min-width:0;max-height:40svh;padding:18px}
+  .card h2{font-size:1.9rem}
+}
+@media (max-width:820px){.stage.sel .hud{display:none}}
+.plain{display:none}
+.nogl .plain{display:block;position:absolute;inset:auto var(--pad) 90px;color:#fff;opacity:.8;font-size:.9rem}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <canvas id="c" tabindex="0" aria-label="3D runner wearing the race kit. Drag to rotate. Press 1 to 6 to pop an item out, E to explode the kit, Escape to reset."></canvas>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div class="hud">
+    <h1>Accessories</h1>
+    <p>Drag to spin the runner. Tap a glowing dot, or pick a slot below, and that piece pops out.</p>
+    <div class="tools">
+      <button class="btn" id="explode" aria-pressed="false">Explode kit</button>
+      <button class="btn" id="reset">Reset view</button>
+    </div>
+  </div>
+  <aside class="card" id="card" hidden aria-live="polite"></aside>
+  <div class="hotbar" id="hotbar" role="toolbar" aria-label="Kit slots"></div>
+  <p class="plain">The 3D view needs WebGL. You can still read about each piece using the slots below.</p>
+</main>
+
+<script src="three.min.js"></script>
+<script src="data.js"></script>
+<script src="site.js"></script>
+<script src="accessories.js"></script>
+</body>
+</html>
