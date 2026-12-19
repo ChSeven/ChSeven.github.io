@@ -40,13 +40,14 @@ section{padding:clamp(72px,12vh,150px) var(--pad)}
   .track li:last-child{padding-bottom:0}
 }
 
-.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:48px}
-.door{position:relative;display:flex;align-items:flex-end;min-height:min(70svh,560px);overflow:hidden;border-radius:clamp(120px,24vw,260px) clamp(120px,24vw,260px) 24px 24px;text-decoration:none;color:#fff;background:#10131f}
-.door img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
-.door:hover img,.door:focus-visible img{transform:scale(1.06)}
-.door div{position:relative;width:100%;padding:90px 24px 26px;background:linear-gradient(transparent,#000d)}
-.door strong{display:block;font-size:clamp(2.4rem,6vw,4.6rem);font-weight:850;font-stretch:100%;line-height:.95}
-.door span{display:block;margin-top:6px;opacity:.9}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;margin-top:48px;align-items:stretch}
+.door{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-width:0;min-height:min(68svh,560px);overflow:hidden;border-radius:clamp(88px,15vw,190px) clamp(88px,15vw,190px) 24px 24px;text-decoration:none;color:#fff;background:#10131f}
+.door img{position:absolute;z-index:-1;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.door:hover img,.door:focus-visible img{transform:scale(1.045)}
+.door div{position:relative;width:100%;min-width:0;padding:100px 24px 26px;background:linear-gradient(transparent,#000e 78%)}
+.door strong{display:block;max-width:100%;font-size:clamp(2rem,3.6vw,3.35rem);font-weight:850;font-stretch:100%;line-height:.98;letter-spacing:-.035em;overflow-wrap:anywhere;text-wrap:balance}
+.door span{display:block;max-width:30ch;margin-top:8px;opacity:.92;line-height:1.35}
+@media(max-width:760px){.doors{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.door{min-height:460px;border-radius:120px 120px 20px 20px}.door div{padding:90px 20px 22px}.door strong{font-size:clamp(2.15rem,8vw,3.1rem)}}
 </style>
 </head>
 <body>
