@@ -34,6 +34,7 @@ dl.stats dt{opacity:.75;font-size:.9rem}
 .strip>*{flex:none;height:clamp(280px,58vh,520px);scroll-snap-align:start;border-radius:24px;overflow:hidden}
 .strip button{border:0;padding:0;cursor:zoom-in;background:none}
 .strip img,.strip video{height:100%;width:auto;display:block;max-width:85vw;object-fit:cover}
+.event-cover{display:block;width:min(100%,760px);max-height: min(110svh,980px);object-fit:contain;object-position:left center;border-radius:24px;margin:36px 0 20px;box-shadow:0 24px 70px #0003}
 .countdown{font-size:clamp(7rem,28vw,24rem);font-weight:850;font-stretch:75%;line-height:.8;margin:48px 0 12px;font-variant-numeric:tabular-nums}
 .jump{position:fixed;z-index:5;left:50%;bottom:max(12px,env(safe-area-inset-bottom));translate:-50% 0;display:flex;gap:4px;padding:6px;border-radius:99px;background:#0d1117d9;backdrop-filter:blur(10px);white-space:nowrap;max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none;transition:opacity .3s}
 .jump a{color:#fff;text-decoration:none;font-size:.9rem;padding:8px 14px;border-radius:99px}
@@ -91,7 +92,7 @@ const eventHTML = r => {
   const media = r.photos.map(([f, c]) => `<button data-f="${P + f}" data-c="${c}" aria-label="Open photo: ${c}"><img src="${P + f}" alt="${c}" loading="lazy"></button>`).join("")
     + (r.video ? `<video src="${P + r.video}" poster="${P}fireworks-poster.jpg" controls muted playsinline preload="none"></video>` : "");
   return `<section id="${r.id}" data-sky="${r.sky}">
-    <h2>${r.title}</h2><p class="meta">${r.meta}</p>
+    ${r.cover ? `<img class="event-cover" src="${P + r.cover}" alt="${r.title} event cover" loading="lazy">` : ""}<h2>${r.title}</h2><p class="meta">${r.meta}</p>
     <blockquote>“${r.quote}”</blockquote>${r.story.map(p => `<p class="story">${p}</p>`).join("")}
     <dl class="stats">${r.stats.map(([a, b]) => `<div><dt>${b}</dt><dd>${a}</dd></div>`).join("")}</dl>
     ${chart}${media ? `<div class="strip">${media}</div>` : ""}
