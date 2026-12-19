@@ -365,10 +365,15 @@ function frame(t) {
 
   const bodyT = (sel !== null && !explode) ? .35 : 1; skin.opacity += (bodyT - skin.opacity) * ease; skin.transparent = skin.opacity < .99;
   stage.classList.toggle("sel", sel !== null);
+  // Selecting Shoes switches to a dedicated product turntable view.
+  const shoeOnly = sel === 5 && !explode;
+  body.visible = !shoeOnly;
+  groups.forEach((g,i) => { g.visible = !shoeOnly || i === 5; });
 
   // camera framing
   let halfH, halfW, ly, d;
-  if (explode) { halfH = 2.8; halfW = 1.05 + 1.35 * narrow; ly = 2.05; d = fit(halfH, halfW); }
+  if (shoeOnly) { ly = .18; d = Math.max(2.05, fit(.48, .55)); }
+  else if (explode) { halfH = 2.8; halfW = 1.05 + 1.35 * narrow; ly = 2.05; d = fit(halfH, halfW); }
   else if (sel !== null) { ly = ITEMS[sel].focusY + POP[1]; d = Math.max(ITEMS[sel].dist, fit(0, 1.05)) + POP[2]; }
   else { ly = 1.95; d = fit(w / h < .8 ? 2.9 : 2.45, 1.05); }
   const cardOpen = sel !== null, wide = w / h > 1.15;
