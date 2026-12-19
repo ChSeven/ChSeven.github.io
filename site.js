@@ -1,6 +1,6 @@
 (() => {
   const here = location.pathname.split("/").pop() || "index.html";
-  const pages = [["index.html", "Home"], ["2k26.html", "2K26"], ["accessories.html", "Accessories"], ["tips.html", "Running tips"], ["inspiration.html", "Inspiration"], ["sponsor.html", "Sponsors"]];
+  const pages = [["index.html", "Home"], ["2k26.html", "2K26"], ["accessories.html", "Accessories"], ["tips.html", "Running tips"], ["inspiration.html", "Inspiration"], ["sponsor.html", "Sponsors"], ["athlete.html", "Athlete"]];
   const bar = document.createElement("header");
   bar.className = "top";
   bar.innerHTML = `<a class="brand" href="index.html"><span class="full">Team </span>CZN</a>
