@@ -10,3 +10,5 @@ database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
 [vars]
 RESEND_FROM = "Team CZN <sponsorship@your-verified-domain.com>"
 ALLOWED_ORIGIN = "https://chseven.github.io"
+SITE_URL = "https://chseven.github.io"
+STRAVA_REDIRECT_URI = "https://REPLACE_WITH_WORKER_HOST/strava/callback"
