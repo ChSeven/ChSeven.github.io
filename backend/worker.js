@@ -9,7 +9,71 @@ export default {
       "Access-Control-Allow-Headers": "Content-Type",
       "Vary": "Origin"
     };
+    const url = new URL(request.url);
+    const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, { headers });
+    if (url.pathname === "/strava/connect" && request.method === "GET") {
+      const state = crypto.randomUUID();
+      const auth = new URL("https://www.strava.com/oauth/authorize");
+      auth.search = new URLSearchParams({
+        client_id: env.STRAVA_CLIENT_ID,
+        response_type: "code",
+        redirect_uri: env.STRAVA_REDIRECT_URI,
+        approval_prompt: "auto",
+        scope: "read,activity:read,profile:read_all",
+        state
+      });
+      return Response.redirect(auth.toString(), 302);
+    }
+    if (url.pathname === "/strava/callback" && request.method === "GET") {
+      const code = url.searchParams.get("code");
+      const error = url.searchParams.get("error");
+      if (error || !code) return new Response("Strava authorization was not completed.", { status: 400 });
+      const tokenRes = await fetch("https://www.strava.com/api/v3/oauth/token", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ client_id: env.STRAVA_CLIENT_ID, client_secret: env.STRAVA_CLIENT_SECRET, code, grant_type: "authorization_code" })
+      });
+      if (!tokenRes.ok) return new Response("Could not complete Strava authorization.", { status: 502 });
+      const token = await tokenRes.json();
+      if (String(token.athlete?.id) !== "115876636") return new Response("The connected Strava account does not match the Team CZN athlete profile.", { status: 403 });
+      await env.BIDS.prepare("INSERT OR REPLACE INTO strava_tokens (athlete_id, access_token, refresh_token, expires_at, scope, updated_at) VALUES (?, ?, ?, ?, ?, ?)")
+        .bind(String(token.athlete.id), token.access_token, token.refresh_token, token.expires_at, token.scope || "", new Date().toISOString()).run();
+      return Response.redirect(env.SITE_URL + "/athlete.html?strava=connected", 302);
+    }
+    if (url.pathname === "/strava/dashboard" && request.method === "GET") {
+      let row = await env.BIDS.prepare("SELECT * FROM strava_tokens WHERE athlete_id = ?").bind("115876636").first();
+      if (!row) return Response.json({ connected: false }, { headers });
+      if (Number(row.expires_at) < Math.floor(Date.now() / 1000) + 60) {
+        const refreshRes = await fetch("https://www.strava.com/api/v3/oauth/token", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ client_id: env.STRAVA_CLIENT_ID, client_secret: env.STRAVA_CLIENT_SECRET, grant_type: "refresh_token", refresh_token: row.refresh_token })
+        });
+        if (!refreshRes.ok) return Response.json({ connected: false, error: "reauthorize" }, { headers });
+        const fresh = await refreshRes.json();
+        await env.BIDS.prepare("UPDATE strava_tokens SET access_token = ?, refresh_token = ?, expires_at = ?, scope = ?, updated_at = ? WHERE athlete_id = ?")
+          .bind(fresh.access_token, fresh.refresh_token, fresh.expires_at, fresh.scope || row.scope, new Date().toISOString(), "115876636").run();
+        row = { ...row, access_token: fresh.access_token, refresh_token: fresh.refresh_token, expires_at: fresh.expires_at };
+      }
+      const apiHeaders = { Authorization: "Bearer " + row.access_token };
+      const [athleteRes, statsRes, activitiesRes] = await Promise.all([
+        fetch("https://www.strava.com/api/v3/athlete", { headers: apiHeaders }),
+        fetch("https://www.strava.com/api/v3/athletes/115876636/stats", { headers: apiHeaders }),
+        fetch("https://www.strava.com/api/v3/athlete/activities?per_page=30&page=1", { headers: apiHeaders })
+      ]);
+      if (![athleteRes, statsRes, activitiesRes].every(x => x.ok)) return Response.json({ connected: false, error: "Strava data could not be loaded" }, { status: 502, headers });
+      const [athlete, stats, activities] = await Promise.all([athleteRes.json(), statsRes.json(), activitiesRes.json()]);
+      const cleanActivities = activities.map(a => ({
+        id: a.id, name: a.name, sport_type: a.sport_type, distance_m: a.distance,
+        moving_time_s: a.moving_time, elevation_m: a.total_elevation_gain,
+        start_date: a.start_date, achievement_count: a.achievement_count || 0,
+        kudos_count: a.kudos_count || 0, map: a.map?.summary_polyline || null
+      }));
+      return Response.json({ connected: true, athlete: { firstname: athlete.firstname, lastname: athlete.lastname, profile: athlete.profile, city: athlete.city, state: athlete.state, country: athlete.country }, stats, activities: cleanActivities, synced_at: new Date().toISOString(), source: "Strava API" }, { headers });
+    }
+    if (url.pathname.startsWith("/strava/") && request.method !== "GET") return Response.json({ error: "Method not allowed" }, { status: 405, headers });
+    if (url.pathname.startsWith("/strava/") && !["/strava/connect","/strava/callback","/strava/dashboard"].includes(url.pathname)) return Response.json({ error: "Not found" }, { status: 404, headers });
+    if (url.pathname === "/strava/connect" || url.pathname === "/strava/callback" || url.pathname === "/strava/dashboard") return Response.json({ error: "Method not allowed" }, { status: 405, headers });
+    if (request.method !== "POST") return Response.json({ error: "Method not allowed" }, { status: 405, headers });
     if (request.method !== "POST") return Response.json({ error: "Method not allowed" }, { status: 405, headers });
     if (!corsOrigin) return Response.json({ error: "Origin not allowed" }, { status: 403, headers });
     try {
