@@ -22,7 +22,7 @@ window.CZN = {
       stats: [["10.47 km","Distance"],["1:10:21","Moving time"],["1:10:35","Elapsed time"],["1:07:09","Best 10K"],["33 m","Elevation gain"],["153 spm","Cadence"]],
       unit: "Km", splits: ["5:58","6:42","6:22","6:46","6:44","6:51","7:04","6:58","6:58","6:51"],
       photos: [["BMM2.jpeg","In the crowd"],["BMM1.jpeg","Bib 12172 at the finisher wall"],["BMM3.jpeg","Done for the night"]] },
-    { id: "backyard", sky: "trail", nav: "Backyard", mode: "run", km: 26.824, date: "12 Dec", short: "4 yards", cover: "backyard-summary-card.webp",
+    { id: "backyard", sky: "trail", nav: "Backyard", mode: "run", km: 26.824, date: "12 Dec", short: "4 yards", cover: "p9.jpeg",
       title: "BigFoot Backyard Ultra", meta: "12 December 2026, a 6.706 km loop with a start every hour",
       quote: "Great BYU debut and ending this year on a high note :)", story: [],
       stats: [["4","Yards"],["26.8 km","Distance"],["3:27:21","Time on course"],["51:50","Average yard"]],
