@@ -39,3 +39,17 @@ Submit a small test bid through `sponsor.html`. Confirm that the row appears in 
 - D1 stores each proposal before the email is sent. If email delivery fails, the proposal remains stored; inspect the Worker logs and resend the notification manually.
 - Add rate limiting / bot protection (for example Cloudflare Turnstile) before promoting the public form widely.
 - The Worker validates input and restricts browser origins, but production launch should include abuse monitoring and retention/privacy disclosures.
+
+
+## Strava athlete dashboard
+
+1. Create an app at https://www.strava.com/settings/api. Set the Authorization Callback Domain to your deployed Worker hostname (without protocol or path).
+2. Add Worker secrets: `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET` using `npx wrangler secret put`.
+3. Set `STRAVA_REDIRECT_URI` in `wrangler.toml` to the exact Worker callback URL: `https://YOUR-WORKER-HOST/strava/callback`.
+4. Apply the updated D1 schema to add the `strava_tokens` table.
+5. Deploy the Worker and set `window.CZN_STRAVA_API` in `strava-config.js` to the Worker origin (for example `https://YOUR-WORKER-HOST`).
+6. Visit `athlete.html` and choose Connect Strava. Confirm the connected athlete ID is 115876636.
+
+The app requests `read,activity:read,profile:read_all`. No write permission is requested. The Worker stores refresh tokens in D1 and never sends them to the browser. The dashboard displays Strava activity totals and recent activity achievements.
+
+**Trophy Case limitation:** Strava's public API exposes activity stats and per-activity achievement counts, but does not provide the complete challenge Trophy Case/badge collection as a documented API resource. Do not label derived milestones as official Strava badges. To reproduce your exact earned challenge badges, add verified badge images/titles from a Trophy Case screenshot or manually supplied badge list.
