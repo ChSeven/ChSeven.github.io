@@ -12,7 +12,10 @@ Create a Resend account, verify a sending domain, and create an API key. Set Wor
 
 ```sh
 npx wrangler secret put RESEND_API_KEY
+npx wrangler secret put NOTIFY_EMAIL
 ```
+
+When prompted for `NOTIFY_EMAIL`, enter `chanakya.server@gmail.com`. The recipient is stored as a Worker secret, not in the public website source.
 
 Update `RESEND_FROM` in `wrangler.toml` to an address on your verified sending domain. The notification recipient is configured as `chanakya.server@gmail.com`.
 
