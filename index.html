@@ -42,9 +42,9 @@ section{padding:clamp(72px,12vh,150px) var(--pad)}
 
 .doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;margin-top:48px;align-items:stretch}
 .door{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-width:0;min-height:min(68svh,560px);overflow:hidden;border-radius:clamp(88px,15vw,190px) clamp(88px,15vw,190px) 24px 24px;text-decoration:none;color:#fff;background:#10131f}
-.door img{position:absolute;z-index:-1;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.door img{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
 .door:hover img,.door:focus-visible img{transform:scale(1.045)}
-.door div{position:relative;width:100%;min-width:0;padding:100px 24px 26px;background:linear-gradient(transparent,#000e 78%)}
+.door div{position:relative;z-index:1;width:100%;min-width:0;padding:100px 24px 26px;background:linear-gradient(transparent,#000e 78%)}
 .door strong{display:block;max-width:100%;font-size:clamp(2rem,3.6vw,3.35rem);font-weight:850;font-stretch:100%;line-height:.98;letter-spacing:-.035em;overflow-wrap:anywhere;text-wrap:balance}
 .door span{display:block;max-width:30ch;margin-top:8px;opacity:.92;line-height:1.35}
 @media(max-width:760px){.doors{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.door{min-height:460px;border-radius:120px 120px 20px 20px}.door div{padding:90px 20px 22px}.door strong{font-size:clamp(2.15rem,8vw,3.1rem)}}
@@ -79,10 +79,10 @@ section{padding:clamp(72px,12vh,150px) var(--pad)}
 <section data-sky="night" id="doors">
   <h2>Look around</h2>
   <div class="doors">
-    <a class="door" href="2k26.html"><img src="photos/p5.jpeg" alt="" loading="lazy"><div><strong>2K26</strong><span>Every event of the year</span></div></a>
-    <a class="door" href="accessories.html"><img src="photos/kit-poster.jpg" alt="" loading="lazy"><div><strong>Accessories</strong><span>Spin the kit and pop each piece out</span></div></a>\n    <a class="door" href="tips.html"><img src="photos/p5.jpeg" alt="" loading="lazy"><div><strong>Running tips</strong><span>A beginner-friendly guide to getting started</span></div></a>\n    <a class="door" href="inspiration.html"><img src="photos/BMM1.jpeg" alt="" loading="lazy"><div><strong>Inspiration</strong><span>Words for the miles ahead</span></div></a>
-    <a class="door" href="athlete.html"><img src="photos/p5.jpeg" alt="" loading="lazy"><div><strong>Athlete profile</strong><span>Live Strava stats, training and achievements</span></div></a>
-    <a class="door" href="sponsor.html"><img src="photos/kit-poster.jpg" alt="" loading="lazy"><div><strong>Partner with me</strong><span>Explore brand sponsorship opportunities</span></div></a>
+    <a class="door" href="2k26.html"><img src="photos/p5.jpeg" alt="Chanakya running at an event" loading="lazy"><div><strong>2K26</strong><span>Every event of the year</span></div></a>
+    <a class="door" href="accessories.html"><img src="photos/p8.jpeg" alt="Running gear and athlete accessories" loading="lazy"><div><strong>Accessories</strong><span>Spin the kit and pop each piece out</span></div></a>\n    <a class="door" href="tips.html"><img src="photos/NammaRun3.jpeg" alt="Chanakya taking part in Namma Run" loading="lazy"><div><strong>Running tips</strong><span>A beginner-friendly guide to getting started</span></div></a>\n    <a class="door" href="inspiration.html"><img src="photos/NammaRun1.jpeg" alt="Chanakya at Namma Run" loading="lazy"><div><strong>Inspiration</strong><span>Words for the miles ahead</span></div></a>
+    <a class="door" href="athlete.html"><img src="photos/BMM2.jpeg" alt="Chanakya after a running event" loading="lazy"><div><strong>Athlete profile</strong><span>Live Strava stats, training and achievements</span></div></a>
+    <a class="door" href="sponsor.html"><img src="photos/BMM3.jpeg" alt="Chanakya at a marathon event" loading="lazy"><div><strong>Partner with me</strong><span>Explore brand sponsorship opportunities</span></div></a>
   </div>
 </section>
 
