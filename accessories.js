@@ -22,9 +22,10 @@ const ITEMS = [
   { id: "socks", key: "5", slot: "Ankles", short: "Socks", name: "Running socks", color: "#f2f2ee", swatch: "White",
     desc: "Low-friction socks that stay put through thousands of steps.",
     why: "Blisters end races. These help prevent them.", focusY: .32, dist: 3.6, anchor: [.12, .34, .09], ex: [-1.6, 1.0, .2] },
-  { id: "shoes", key: "6", slot: "Feet", short: "Shoes", name: C.shoes.name, color: "#ff7a1a", swatch: "Orange, UK 10",
+  { id: "shoes", key: "6", slot: "Feet", short: "Shoes", name: C.shoes.name, color: "#f4cf20", swatch: "Black and yellow, Nike Winflo 11",
     desc: "The only pair on the Strava gear list, and worn in all three running events of 2026.",
-    why: "Every race kilometre this year.", metric: [`${C.shoes.km} km`, "Logged on Strava"], focusY: .12, dist: 3.6, anchor: [.12, .14, .27], ex: [-.95, .3, 1.4] }
+    why: "Every race kilometre this year. Modelled in a black-and-yellow Winflo-inspired colourway.", metric: [`${C.shoes.km} km`, "Logged on Strava"], focusY: .12, dist: 3.6, anchor: [.12, .14, .27], ex: [-.95, .3, 1.4] },
+  { id: "belt", key: "7", slot: "Waist", short: "Run belt", name: "Two-pocket running belt", color: "#e8c32b", swatch: "Black stretch belt with two zip pockets", desc: "A low-profile running belt with a compact pocket for an earbud case and a larger pocket sized for a phone or a small soft flask.", why: "Carry essentials hands-free on training runs.", focusY: 2.02, dist: 3.5, anchor: [0, 2.04, .27], ex: [0, .3, 1.35] }
 ];
 const POP = [0, .3, 1.45];
 
@@ -82,7 +83,7 @@ const key = new T.DirectionalLight(0xffffff, 1.1); key.position.set(2, 4, 4); sc
 const rim = new T.DirectionalLight(0xff8a3a, .9); rim.position.set(-3, 2, -4); scene.add(rim);
 
 const model = new T.Group(); scene.add(model);
-const mat = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .75, metalness: 0, flatShading: true, ...o });
+const mat = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .75, metalness: 0, flatShading: false, ...o });
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); return o; };
 function limb(a, b, r1, r2, m, open = false, seg = 12) {
   a = new V3(...a); b = new V3(...b);
@@ -92,10 +93,10 @@ function limb(a, b, r1, r2, m, open = false, seg = 12) {
   o.quaternion.setFromUnitVectors(new V3(0, 1, 0), d.normalize());
   return o;
 }
-const ball = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = mesh(new T.SphereGeometry(r, 14, 10), m, x, y, z); o.scale.set(sx, sy, sz); return o; };
+const ball = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = mesh(new T.SphereGeometry(r, 24, 18), m, x, y, z); o.scale.set(sx, sy, sz); return o; };
 
 // mannequin
-const skin = mat(0x9aa3b8, { roughness: .9 }); skin.userData.base = 1;
+const skin = mat(0xb87955, { roughness: .82 }); skin.userData.base = 1;
 const body = new T.Group(); model.add(body);
 body.add(ball(.21, skin, 0, 3.42, 0, .88, 1.08, 1));
 body.add(limb([0, 3.1, 0], [0, 3.28, 0], .07, .07, skin));
@@ -116,7 +117,7 @@ for (const s of [-1, 1]) {
 // accessories, each in its own group so it can pop out
 const groups = ITEMS.map(() => new T.Group());
 groups.forEach(g => model.add(g));
-const [gGlasses, gTank, gShorts, gTights, gSocks, gShoes] = groups;
+const [gGlasses, gTank, gShorts, gTights, gSocks, gShoes, gBelt] = groups;
 
 // glasses
 {
@@ -163,15 +164,28 @@ const [gGlasses, gTank, gShorts, gTights, gSocks, gShoes] = groups;
 }
 // shoes
 {
-  const up = mat(0xff7a1a), sole = mat(0xf4f4f0), lace = mat(0xffffff);
+  const up = mat(0x17191d), sole = mat(0xf4f1e8), lace = mat(0xf2cf24), accent = mat(0xf2cf24);
   for (const s of [-1, 1]) {
     const g = new T.Group(); g.position.x = s * .12;
     const so = mesh(new T.CapsuleGeometry(.09, .3, 4, 10), sole, 0, .04, .09); so.rotation.x = Math.PI / 2; so.scale.set(1.1, 1, .5); g.add(so);
     g.add(ball(.09, up, 0, .13, .08, 1, .9, 2.0));
+    g.add(mesh(new T.BoxGeometry(.025, .012, .22), accent, s * .045, .15, .1));
+    g.add(mesh(new T.BoxGeometry(.13, .025, .16), accent, 0, .105, -.14));
     g.add(limb([0, .17, -.045], [0, .26, -.04], .08, .068, up, true));
     const tg = mesh(new T.BoxGeometry(.07, .012, .14), lace, 0, .21, .11); tg.rotation.x = -.45; g.add(tg);
     gShoes.add(g);
   }
+}
+// two-pocket running belt: wraparound band, compact earbud pocket and phone/flask pocket
+{
+  const band = mat(0x17191d), trim = mat(0xe8c32b), pocket = mat(0x252a31);
+  const wrap = mesh(new T.CylinderGeometry(.255, .255, .13, 36, 1, true), band, 0, 2.04, 0);
+  wrap.scale.z = .78; gBelt.add(wrap);
+  const front = mesh(new T.BoxGeometry(.42, .14, .035), pocket, 0, 2.04, .225); gBelt.add(front);
+  const small = mesh(new T.BoxGeometry(.13, .12, .055), pocket, -.19, 2.04, .25); gBelt.add(small);
+  const large = mesh(new T.BoxGeometry(.23, .12, .055), pocket, .105, 2.04, .25); gBelt.add(large);
+  for (const x of [-.19, .105]) gBelt.add(mesh(new T.BoxGeometry(.012, .012, .008), trim, x, 2.105, .282));
+  gBelt.add(mesh(new T.BoxGeometry(.34, .012, .012), trim, .0, 1.965, .246));
 }
 // turntable
 {
