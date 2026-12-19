@@ -95,39 +95,65 @@ function limb(a, b, r1, r2, m, open = false, seg = 12) {
 }
 const ball = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = mesh(new T.SphereGeometry(r, 24, 18), m, x, y, z); o.scale.set(sx, sy, sz); return o; };
 
-// mannequin
-const skin = mat(0xb87955, { roughness: .82 }); skin.userData.base = 1;
+// Athlete body: softer anatomical volumes, articulated joints and a relaxed running stance.
+const skin = mat(0xb87955, { roughness: .88 });
 const body = new T.Group(); model.add(body);
-body.add(ball(.21, skin, 0, 3.42, 0, .88, 1.08, 1));
-// Subtle facial structure and hair so the athlete reads as a person, not a blank mannequin.
-{
-  const hair = mat(0x24201d), eyeWhite = mat(0xf4eee5), iris = mat(0x30251f), mouth = mat(0x704238);
-  body.add(ball(.145, hair, 0, 3.55, -.025, 1.05, .55, 1.08));
-  for (const s of [-1, 1]) {
-    body.add(ball(.045, skin, s * .185, 3.4, .005, .65, 1.05, .75));
-    body.add(ball(.018, eyeWhite, s * .073, 3.455, .184, 1, .75, .5));
-    body.add(ball(.009, iris, s * .073, 3.455, .195, 1, 1, .5));
-    body.add(limb([s * .055, 3.49, .18], [s * .105, 3.49, .17], .009, .009, hair, false, 8));
+const hair = mat(0x211b19), eyeWhite = mat(0xf3ece3), iris = mat(0x34251f), brow = mat(0x33231d);
+const lip = mat(0x704238), shadow = mat(0x754b3d);
+const skinDetail = mat(0x98664f);
+const addLimb = (a,b,r1,r2,material,seg=18) => body.add(limb(a,b,r1,r2,material,false,seg));
+const addJoint = (x,y,z,sx,sy,sz) => body.add(ball(1,skin,x,y,z,sx,sy,sz));
+// Head with jaw, cheekbones, ears, nose and facial landmarks.
+addJoint(0,3.43,0,.205,.255,.19);
+addJoint(0,3.315,.025,.145,.13,.16);
+for(const s of [-1,1]){
+  addJoint(s*.165,3.42,0,.042,.065,.045);
+  addJoint(s*.105,3.405,.12,.068,.085,.065);
+  addJoint(s*.075,3.46,.164,.034,.022,.014);
+  addJoint(s*.075,3.458,.177,.012,.012,.008);
+  addLimb([s*.045,3.49,.172],[s*.105,3.49,.163],.012,.009,brow,10);
+  addJoint(s*.073,3.46,.181,.009,.011,.006);
+  addJoint(s*.078,3.39,.168,.012,.009,.007);
+}
+addJoint(0,3.395,.18,.026,.035,.04);
+addJoint(0,3.315,.163,.048,.012,.018);
+addJoint(0,3.555,-.015,.19,.09,.18);
+addJoint(0,3.59,-.035,.17,.065,.16);
+// Neck and torso: tapered waist, broad upper chest and defined shoulders.
+addLimb([0,3.18,0],[0,3.29,0],.075,.082,skin);
+addJoint(0,2.64,0,.285,.48,.17);
+addJoint(0,2.83,.012,.285,.255,.18);
+addJoint(0,2.45,.008,.225,.29,.145);
+addJoint(0,2.12,0,.225,.16,.15);
+for(const s of [-1,1]){
+  addJoint(s*.275,2.96,0,.135,.16,.15);
+  addJoint(s*.19,2.72,.125,.11,.16,.055);
+  // Upper arm, elbow and forearm are separated by soft joint volumes.
+  addLimb([s*.31,2.94,0],[s*.43,2.55,.09],.09,.073,skin);
+  addJoint(s*.43,2.55,.09,.078,.082,.078);
+  addLimb([s*.43,2.55,.09],[s*.34,2.22,.28],.073,.052,skin);
+  addJoint(s*.34,2.22,.28,.055,.075,.055);
+  // Palm and fingers; one hand sits slightly forward in a natural running carriage.
+  addJoint(s*.34,2.12,.31,.072,.105,.045);
+  for(let f=0;f<4;f++){
+    const fx=s*.34+(f-1.5)*.026;
+    addLimb([fx,2.095,.34],[fx+s*.008,2.035,.345],.012,.008,skin,8);
   }
-  body.add(ball(.035, skin, 0, 3.385, .19, .7, .8, .8));
-  body.add(ball(.05, mouth, 0, 3.31, .176, 1, .22, .35));
+  addLimb([s*.29,2.14,.33],[s*.25,2.085,.38],.018,.012,skin,8);
+  // Hip, thigh, kneecap and calf, with a slight stagger to suggest forward motion.
+  addJoint(s*.125,2.02,0,.135,.18,.13);
+  addLimb([s*.13,1.99,0],[s*.16,1.18,.075],.125,.082,skin);
+  addJoint(s*.16,1.18,.075,.086,.095,.09);
+  addLimb([s*.16,1.18,.075],[s*.13,.28,-.015],.082,.052,skin);
+  addJoint(s*.13,.28,-.015,.055,.075,.06);
+  addJoint(s*.13,.12,.095,.085,.075,.17);
 }
-body.add(limb([0, 3.1, 0], [0, 3.28, 0], .07, .07, skin));
-const torso = mesh(new T.CylinderGeometry(.27, .21, .9, 18), skin, 0, 2.58, 0); torso.scale.z = .6; body.add(torso);
-body.add(ball(.22, skin, 0, 2.05, 0, 1, .7, .8));
-for (const s of [-1, 1]) {
-  body.add(ball(.1, skin, s * .3, 2.95, 0));
-  body.add(limb([s * .31, 2.93, 0], [s * .42, 2.38, .02], .065, .055, skin));
-  body.add(ball(.055, skin, s * .42, 2.38, .02));
-  body.add(limb([s * .42, 2.38, .02], [s * .46, 1.88, .12], .055, .042, skin));
-  body.add(ball(.06, skin, s * .46, 1.84, .13));
-  body.add(limb([s * .12, 1.98, 0], [s * .13, 1.12, .03], .105, .085, skin));
-  body.add(ball(.085, skin, s * .13, 1.12, .03));
-  body.add(limb([s * .13, 1.12, .03], [s * .12, .22, -.02], .085, .05, skin));
-  body.add(ball(.07, skin, s * .12, .1, .07, 1, .7, 2.2));
+// Fine skin detail keeps the surface from reading as a featureless toy.
+for(const s of [-1,1]){
+  addJoint(s*.13,2.86,.171,.045,.018,.009);
+  addJoint(s*.12,2.78,.176,.052,.012,.008);
 }
-
-// accessories, each in its own group so it can pop out
+// // accessories, each in its own group so it can pop out
 const groups = ITEMS.map(() => new T.Group());
 groups.forEach(g => model.add(g));
 const [gGlasses, gTank, gShorts, gTights, gSocks, gShoes, gBelt] = groups;
