@@ -103,27 +103,36 @@ const lip = mat(0x704238), shadow = mat(0x754b3d);
 const skinDetail = mat(0x98664f);
 const addLimb = (a,b,r1,r2,material,seg=18) => body.add(limb(a,b,r1,r2,material,false,seg));
 const addJoint = (x,y,z,sx,sy,sz) => body.add(ball(1,skin,x,y,z,sx,sy,sz));
-// Head with jaw, cheekbones, ears, nose and facial landmarks.
-addJoint(0,3.43,0,.222,.255,.195);
-addJoint(0,3.315,.025,.16,.135,.17);
+// Refined head: more tapered jaw, fuller cheeks, defined nose and a natural short hairstyle.
+addJoint(0,3.435,0,.218,.25,.19);
+addJoint(0,3.315,.018,.157,.14,.158);
+addJoint(0,3.275,.035,.112,.075,.132);
 for(const s of [-1,1]){
-  addJoint(s*.178,3.42,0,.045,.067,.05);
-  addJoint(s*.108,3.405,.12,.075,.088,.066);
-  addJoint(s*.075,3.46,.164,.034,.022,.014);
-  addJoint(s*.075,3.458,.177,.012,.012,.008);
-  addLimb([s*.045,3.49,.172],[s*.105,3.49,.163],.012,.009,brow,10);
-  addJoint(s*.073,3.46,.181,.009,.011,.006);
-  addJoint(s*.078,3.39,.168,.012,.009,.007);
+  // ears and cheek planes
+  addJoint(s*.184,3.425,0,.038,.064,.047);
+  addJoint(s*.112,3.405,.112,.067,.078,.052);
+  addJoint(s*.074,3.455,.158,.035,.022,.012);
+  addLimb([s*.043,3.49,.163],[s*.105,3.485,.153],.013,.009,brow,10);
+  // eyes are subtly recessed so the face still reads naturally without eyewear
+  addJoint(s*.073,3.455,.169,.022,.014,.009);
+  addJoint(s*.073,3.455,.178,.009,.009,.006);
 }
-addLimb([0,3.46,.17],[0,3.36,.205],.024,.018,skin,12);
-addJoint(0,3.35,.207,.037,.025,.025);
-addJoint(0,3.315,.178,.055,.012,.014);
-addJoint(0,3.285,.17,.065,.025,.012);
-addJoint(0,3.555,-.015,.205,.085,.19);
-const hairCap = mesh(new T.SphereGeometry(1,32,20,0,Math.PI*2,0,Math.PI*.56),hair,0,3.57,-.012);
-hairCap.scale.set(.224,.16,.205); body.add(hairCap);
-for(const s of [-1,1]){ addJoint(s*.188,3.525,-.005,.035,.09,.15); addJoint(s*.13,3.65,.005,.11,.065,.15); }
-addJoint(0,3.59,-.035,.17,.065,.16);
+addLimb([0,3.46,.16],[0,3.355,.205],.025,.018,skin,14);
+addJoint(0,3.35,.207,.038,.027,.026);
+addJoint(0,3.315,.171,.052,.014,.012);
+addJoint(0,3.285,.158,.057,.019,.012);
+// Hair: close-cut sides, rounded crown and a slightly swept front hairline.
+const crown = mesh(new T.SphereGeometry(1,40,24),hair,0,3.585,-.012);
+crown.scale.set(.218,.145,.192); body.add(crown);
+for(const s of [-1,1]){
+  const sideFade = mesh(new T.SphereGeometry(1,24,16),hair,s*.174,3.535,.015);
+  sideFade.scale.set(.047,.105,.145); body.add(sideFade);
+}
+// swept fringe sits at the front, not as a tall floating cap
+const fringe = mesh(new T.SphereGeometry(1,32,18),hair,-.035,3.655,.105);
+fringe.scale.set(.17,.052,.105); fringe.rotation.z=-.18; body.add(fringe);
+const temple = mesh(new T.SphereGeometry(1,24,16),hair,.115,3.625,.065);
+temple.scale.set(.095,.045,.105); temple.rotation.z=.22; body.add(temple);
 // Neck and torso: tapered waist, broad upper chest and defined shoulders.
 addLimb([0,3.18,0],[0,3.29,0],.075,.082,skin);
 addJoint(0,2.64,0,.315,.49,.19);
