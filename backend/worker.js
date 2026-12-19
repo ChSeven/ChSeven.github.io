@@ -14,6 +14,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { headers });
     if (url.pathname === "/strava/connect" && request.method === "GET") {
       const state = crypto.randomUUID();
+      await env.BIDS.prepare("INSERT INTO strava_oauth_states (state, expires_at) VALUES (?, ?)").bind(state, Math.floor(Date.now() / 1000) + 600).run();
       const auth = new URL("https://www.strava.com/oauth/authorize");
       auth.search = new URLSearchParams({
         client_id: env.STRAVA_CLIENT_ID,
@@ -27,8 +28,12 @@ export default {
     }
     if (url.pathname === "/strava/callback" && request.method === "GET") {
       const code = url.searchParams.get("code");
+      const state = url.searchParams.get("state");
       const error = url.searchParams.get("error");
-      if (error || !code) return new Response("Strava authorization was not completed.", { status: 400 });
+      if (error || !code || !state) return new Response("Strava authorization was not completed.", { status: 400 });
+      const pending = await env.BIDS.prepare("SELECT state FROM strava_oauth_states WHERE state = ? AND expires_at > ?").bind(state, Math.floor(Date.now() / 1000)).first();
+      if (!pending) return new Response("Invalid or expired Strava authorization state.", { status: 400 });
+      await env.BIDS.prepare("DELETE FROM strava_oauth_states WHERE state = ?").bind(state).run();
       const tokenRes = await fetch("https://www.strava.com/api/v3/oauth/token", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ client_id: env.STRAVA_CLIENT_ID, client_secret: env.STRAVA_CLIENT_SECRET, code, grant_type: "authorization_code" })
