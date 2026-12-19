@@ -5,11 +5,10 @@ export default {
     const corsOrigin = allowed.includes(origin) ? origin : "";
     const headers = {
       "Access-Control-Allow-Origin": corsOrigin,
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
       "Vary": "Origin"
     };
-    const url = new URL(request.url);
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, { headers });
     if (url.pathname === "/strava/connect" && request.method === "GET") {
@@ -78,7 +77,6 @@ export default {
     if (url.pathname.startsWith("/strava/") && request.method !== "GET") return Response.json({ error: "Method not allowed" }, { status: 405, headers });
     if (url.pathname.startsWith("/strava/") && !["/strava/connect","/strava/callback","/strava/dashboard"].includes(url.pathname)) return Response.json({ error: "Not found" }, { status: 404, headers });
     if (url.pathname === "/strava/connect" || url.pathname === "/strava/callback" || url.pathname === "/strava/dashboard") return Response.json({ error: "Method not allowed" }, { status: 405, headers });
-    if (request.method !== "POST") return Response.json({ error: "Method not allowed" }, { status: 405, headers });
     if (request.method !== "POST") return Response.json({ error: "Method not allowed" }, { status: 405, headers });
     if (!corsOrigin) return Response.json({ error: "Origin not allowed" }, { status: 403, headers });
     try {
