@@ -65,7 +65,21 @@ section{padding:clamp(72px,12vh,150px) var(--pad)}
 <a class="door" href="athlete.html"><img src="photos/BMM2.jpeg" alt="Chanakya after a running event" loading="lazy"><div><strong>Athlete profile</strong><span>Live Strava stats, training and achievements</span></div></a>
 <a class="door" href="sponsor.html"><img src="photos/BMM3.jpeg" alt="Chanakya at a marathon event" loading="lazy"><div><strong>Partner with me</strong><span>Explore brand sponsorship opportunities</span></div></a>
 </div></section>
-<footer>Data from Strava. Kilometre splits are estimated from sampled GPS data and include stops.</footer>
+<footer class="site-footer">
+  <p>Data from Strava. Kilometre splits are estimated from sampled GPS data and include stops.</p>
+  <div class="visitor-counter" aria-live="polite">
+    <span class="visitor-label">TEAM CZN · HOMEPAGE VISITS</span>
+    <div class="counterapi" ns="chseven.github.io" action="view" key="team-czn-homepage" label="visits" icon="eye" color="#f7f4ec" bg="transparent" noLink="true" style="min-height:44px"></div>
+  </div>
+</footer>
+<style>
+.site-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px}
+.site-footer>p{max-width:64ch}
+.visitor-counter{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:44px;padding:10px 14px;border:1px solid currentColor;border-radius:999px}
+.visitor-label{font-size:.68rem;font-weight:800;letter-spacing:.13em;opacity:.72}
+.visitor-counter .counterapi{min-height:24px!important}
+</style>
+<script src="https://counterapi.com/c.js?ns=chseven.github.io" async></script>
 <script src="data.js"></script><script src="site.js"></script>
 <script>
 const C=window.CZN,n=C.daysToNext();
