@@ -457,10 +457,9 @@ function frame(t) {
   avatarRoot.visible = avatarReady;
   groups.forEach(g => { g.visible = false; });
   if (avatarReady) {
-    avatarParts.forEach((parts,i) => {
-      const detached = explode || sel === i;
-      parts.forEach(part => { part.visible = !detached; });
-    });
+    // Keep every GLB mesh visible. Selection drives the information card and
+    // camera focus; it must never hide body geometry (especially either arm).
+    avatarParts.forEach(parts => parts.forEach(part => { part.visible = true; }));
   }
 
   // camera framing
