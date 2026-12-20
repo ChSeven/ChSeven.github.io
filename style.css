@@ -28,3 +28,15 @@ a{color:inherit}
 footer{padding:40px var(--pad) 110px;font-size:.85rem;opacity:.75}
 @media(max-width:600px){.brand .full{display:none}.top{gap:8px}.top nav{max-width:calc(100vw - 76px)}.top nav a{padding:8px 10px;font-size:.82rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* Team CZN live traffic counters */
+.site-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px;padding-block:34px}
+.site-footer>p{max-width:64ch}
+.site-traffic{display:grid;grid-template-columns:repeat(2,minmax(170px,1fr));gap:12px;width:min(100%,470px)}
+.traffic-stat{display:grid;grid-template-columns:24px 1fr;align-items:center;gap:5px 9px;padding:16px;border:1px solid rgba(255,255,255,.16);border-radius:15px;background:rgba(255,255,255,.055);min-width:0}
+.traffic-icon{grid-row:1/3;color:#ff8738;font-size:21px;font-weight:800}
+.traffic-label{font-size:10px;font-weight:800;letter-spacing:.12em;opacity:.76}
+.traffic-badge{grid-column:2;display:block;width:max-content;max-width:100%;height:30px;min-width:72px;object-fit:contain;object-position:left center}
+.traffic-stat small{grid-column:2;font-size:11px;opacity:.65}
+.traffic-note{width:100%;opacity:.55;font-size:11px}
+@media(max-width:640px){.site-footer{align-items:stretch}.site-traffic{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}.traffic-stat{padding:12px 10px}.traffic-label{font-size:9px}}
