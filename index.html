@@ -71,17 +71,17 @@ section{padding:clamp(72px,12vh,150px) var(--pad)}
     <div class="traffic-stat">
       <span class="traffic-icon" aria-hidden="true">◉</span>
       <span class="traffic-label">HOMEPAGE VISITS</span>
-      <img id="czn-home-views" class="traffic-badge" alt="Total Team CZN homepage visits" src="https://countapi.mileshilliard.com/api/v1/hit/teamczn_chseven_github_io_homepage_views_2026/shield?text=visits&bgcolor=202a48&textcolor=ffffff&style=flat">
+      <strong id="czn-home-views" class="traffic-value" aria-live="polite">Connecting…</strong>
       <small>All-time page views</small>
     </div>
     <div class="traffic-stat">
       <span class="traffic-icon" aria-hidden="true">↗</span>
       <span class="traffic-label">LINK CLICKS</span>
-      <img id="czn-home-clicks" class="traffic-badge" alt="Total clicks on links from the Team CZN homepage">
-      <small>Clicks from this homepage</small>
+      <strong id="czn-home-clicks" class="traffic-value" aria-live="polite">Connecting…</strong>
+      <small>Clicks on homepage links</small>
     </div>
   </section>
-  <small class="traffic-note">Live totals from the shared public counter.</small>
+  <small class="traffic-note" id="czn-traffic-status" role="status">Live shared statistics</small>
 </footer>
 <style>
 .site-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px;padding-block:30px}
@@ -104,29 +104,59 @@ document.getElementById("track").innerHTML=C.events.map(e=>`<li><a href="2k26.ht
 </script>
 <script>
 (function(){
+  "use strict";
   const base="https://countapi.mileshilliard.com/api/v1";
-  const clickKey="teamczn_chseven_github_io_homepage_link_clicks_2026";
-  const clickBadge=document.getElementById("czn-home-clicks");
-  // Create the shared click counter at zero without adding a fake click.
-  const initPixel=new Image();
-  function showClickBadge(){
-    if(clickBadge)clickBadge.src=base+"/get/"+clickKey+"/shield?text=clicks&bgcolor=202a48&textcolor=ffffff&style=flat&v="+Date.now();
+  const keys={
+    views:"teamczn_chseven_github_io_homepage_views_2026",
+    clicks:"teamczn_chseven_github_io_homepage_link_clicks_2026"
+  };
+  const viewEl=document.getElementById("czn-home-views");
+  const clickEl=document.getElementById("czn-home-clicks");
+  const statusEl=document.getElementById("czn-traffic-status");
+  const fmt=value=>Number(value).toLocaleString("en-IN");
+  function render(el,value){
+    if(el) el.textContent=fmt(value);
   }
-  // The set endpoint returns JSON, so the image fires onerror after the request is processed.
-  initPixel.onload=showClickBadge;
-  initPixel.onerror=showClickBadge;
-  initPixel.src=base+"/set/"+clickKey+"?value=0&v="+Date.now();
-  // Count real homepage link clicks. Image requests avoid browser CORS restrictions.
-  document.addEventListener("click",function(event){
+  async function counter(action,key,options){
+    const response=await fetch(base+"/"+action+"/"+encodeURIComponent(key),{
+      method:"GET",cache:"no-store",mode:"cors",keepalive:!!(options&&options.keepalive)
+    });
+    if(!response.ok) throw new Error(action+" "+key+" returned HTTP "+response.status);
+    const data=await response.json();
+    if(data.value===undefined || !Number.isFinite(Number(data.value))) throw new Error("Invalid counter response");
+    return Number(data.value);
+  }
+  async function start(){
+    // Increment the page-view counter once per homepage load and render its returned total.
+    try{
+      const total=await counter("hit",keys.views);
+      render(viewEl,total);
+    }catch(error){
+      if(viewEl)viewEl.textContent="Unavailable";
+      console.error("Team CZN homepage view counter failed:",error);
+    }
+    // Read the click total only. Never reset it during page load.
+    try{
+      const total=await counter("get",keys.clicks);
+      render(clickEl,total);
+    }catch(error){
+      if(clickEl)clickEl.textContent="0";
+      console.info("Team CZN click counter has no saved value yet or is temporarily unavailable:",error);
+    }
+    if(statusEl)statusEl.textContent="Counts update when visitors open this page or click a homepage link.";
+  }
+  document.addEventListener("click",async function(event){
     const link=event.target.closest("a[href]");
     if(!link)return;
-    const pixel=new Image();
-    pixel.src=base+"/hit/"+clickKey+"?v="+Date.now()+"_"+Math.random().toString(36).slice(2);
-    // Refresh the visible badge after the hit has had time to reach the counter.
-    setTimeout(function(){
-      if(clickBadge)clickBadge.src=base+"/get/"+clickKey+"/shield?text=clicks&bgcolor=202a48&textcolor=ffffff&style=flat&v="+Date.now();
-    },500);
+    try{
+      const total=await counter("hit",keys.clicks,{keepalive:true});
+      render(clickEl,total);
+    }catch(error){
+      console.error("Team CZN homepage click counter failed:",error);
+      if(statusEl)statusEl.textContent="The traffic counter is temporarily unavailable; please try again later.";
+    }
   },true);
+  start();
 })();
 </script>
 </body></html>
