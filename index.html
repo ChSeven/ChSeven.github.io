@@ -67,21 +67,21 @@ section{padding:clamp(72px,12vh,150px) var(--pad)}
 </div></section>
 <footer class="site-footer">
   <p>Data from Strava. Kilometre splits are estimated from sampled GPS data and include stops.</p>
-  <section class="site-traffic" aria-label="Team CZN homepage traffic">
+  <section class="site-traffic" aria-label="Team CZN website statistics">
     <div class="traffic-stat">
       <span class="traffic-icon" aria-hidden="true">◉</span>
       <span class="traffic-label">HOMEPAGE VISITS</span>
-      <strong id="czn-home-views" class="traffic-value" aria-live="polite">Loading…</strong>
+      <img id="czn-home-views" class="traffic-badge" alt="Total Team CZN homepage visits" src="https://countapi.mileshilliard.com/api/v1/hit/teamczn_chseven_github_io_homepage_views_2026/shield?text=visits&bgcolor=202a48&textcolor=ffffff&style=flat">
       <small>All-time page views</small>
     </div>
     <div class="traffic-stat">
       <span class="traffic-icon" aria-hidden="true">↗</span>
       <span class="traffic-label">LINK CLICKS</span>
-      <strong id="czn-home-clicks" class="traffic-value" aria-live="polite">Loading…</strong>
+      <img id="czn-home-clicks" class="traffic-badge" alt="Total clicks on links from the Team CZN homepage" src="https://countapi.mileshilliard.com/api/v1/get/teamczn_chseven_github_io_homepage_link_clicks_2026/shield?text=clicks&bgcolor=202a48&textcolor=ffffff&style=flat">
       <small>Clicks from this homepage</small>
     </div>
   </section>
-  <small class="traffic-note">Visitor statistics update as people browse Team CZN.</small>
+  <small class="traffic-note">Live totals from the shared public counter.</small>
 </footer>
 <style>
 .site-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px;padding-block:30px}
@@ -105,36 +105,22 @@ document.getElementById("track").innerHTML=C.events.map(e=>`<li><a href="2k26.ht
 <script>
 (function(){
   const base="https://countapi.mileshilliard.com/api/v1";
-  const keys={
-    views:"teamczn_chseven_github_io_homepage_views_2026",
-    clicks:"teamczn_chseven_github_io_homepage_link_clicks_2026"
-  };
-  const viewEl=document.getElementById("czn-home-views");
-  const clickEl=document.getElementById("czn-home-clicks");
-  function show(el,value){
-    if(!el)return;
-    const n=Number(value);
-    el.textContent=Number.isFinite(n)?n.toLocaleString():"—";
-  }
-  function hit(key,el,keepalive){
-    return fetch(base+"/hit/"+key,{method:"GET",mode:"cors",cache:"no-store",keepalive:!!keepalive})
-      .then(r=>{if(!r.ok)throw new Error("Counter service returned "+r.status);return r.json();})
-      .then(data=>{if(data&&data.value!==undefined)show(el,data.value);else throw new Error("Unexpected counter response");})
-      .catch(err=>{console.warn("Team CZN traffic counter unavailable:",err);if(el)el.textContent="Unavailable";});
-  }
-  // Count a homepage visit once each time the homepage is loaded.
-  hit(keys.views,viewEl,false);
-  // Count clicks on homepage links, including navigation and outbound links.
+  const clickKey="teamczn_chseven_github_io_homepage_link_clicks_2026";
+  const clickBadge=document.getElementById("czn-home-clicks");
+  // Create the shared click counter at zero without adding a fake click.
+  const initPixel=new Image();
+  initPixel.src=base+"/set/"+clickKey+"?value=0&v="+Date.now();
+  // Count real homepage link clicks. Image requests avoid browser CORS restrictions.
   document.addEventListener("click",function(event){
     const link=event.target.closest("a[href]");
     if(!link)return;
-    hit(keys.clicks,clickEl,true);
+    const pixel=new Image();
+    pixel.src=base+"/hit/"+clickKey+"?v="+Date.now()+"_"+Math.random().toString(36).slice(2);
+    // Refresh the visible badge after the hit has had time to reach the counter.
+    setTimeout(function(){
+      if(clickBadge)clickBadge.src=base+"/get/"+clickKey+"/shield?text=clicks&bgcolor=202a48&textcolor=ffffff&style=flat&v="+Date.now();
+    },500);
   },true);
-  // Read the existing click total without adding a click just for displaying it.
-  fetch(base+"/get/"+keys.clicks,{cache:"no-store"})
-    .then(r=>{if(!r.ok)throw new Error("Could not read click count");return r.json();})
-    .then(data=>{if(data&&data.value!==undefined)show(clickEl,data.value);})
-    .catch(err=>console.warn("Team CZN click total unavailable:",err));
 })();
 </script>
 </body></html>
