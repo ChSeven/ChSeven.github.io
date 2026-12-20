@@ -100,18 +100,23 @@ const avatarParts = avatarPartNames.map(() => []);
 if (T.GLTFLoader) {
   new T.GLTFLoader().load("models/team_czn_personal_athlete_avatar.glb", gltf => {
     const root = gltf.scene;
-    root.rotation.x = -Math.PI / 2; // convert the source's Z-up pose to Three.js Y-up
-    root.position.set(-.65, -.145, -.055);
-    root.scale.setScalar(1);
+    // The exported asset is Z-up; convert it to Three.js Y-up before fitting.
+    root.rotation.x = -Math.PI / 2;
+    root.updateMatrixWorld(true);
+
+    // The GLB has vertex positions and colours but no NORMAL attributes.
+    // Generate normals before applying lit materials; otherwise it renders as a dark silhouette.
     const palette = {
-      skin: 0x986044, hair: 0x211b19, sunglass: 0xff8a1f,
-      torso: 0x2f55d4, shorts: 0x15161b, tights: 0x3a4256,
-      sock: 0xf2f2ee, shoe: 0xf45b0a, sole: 0xf1eee7,
-      wristband: 0xe8e8e8, bib: 0xf5f2e9, accent: 0xff8a2a
+      skin: 0xb87958, hair: 0x211b19, sunglass: 0xffa51f,
+      torso: 0x315bd5, shorts: 0x17191f, tights: 0x343d52,
+      sock: 0xf3f0e9, shoe: 0xf45b0a, sole: 0xf1eee7,
+      wristband: 0xe8e8e8, bib: 0xf5f2e9, accent: 0xff8a2a,
+      detail: 0x47312b
     };
     root.traverse(o => {
       if (!o.isMesh) return;
       const n = (o.name || "").toLowerCase();
+      if (o.geometry && !o.geometry.getAttribute("normal")) o.geometry.computeVertexNormals();
       let color = palette.skin;
       if (/hair/.test(n)) color = palette.hair;
       else if (/sunglass/.test(n)) color = palette.sunglass;
@@ -124,15 +129,32 @@ if (T.GLTFLoader) {
       else if (/wristband/.test(n)) color = palette.wristband;
       else if (/bib/.test(n)) color = palette.bib;
       else if (/accent/.test(n)) color = palette.accent;
-      o.material = new T.MeshStandardMaterial({ color, roughness: /sunglass/.test(n) ? .24 : .78, metalness: /sunglass/.test(n) ? .28 : 0 });
+      else if (/mouth|nose/.test(n)) color = palette.detail;
+      o.material = new T.MeshStandardMaterial({
+        color, roughness: /sunglass/.test(n) ? .22 : .72,
+        metalness: /sunglass/.test(n) ? .32 : 0,
+        side: T.DoubleSide,
+        emissive: color, emissiveIntensity: .035
+      });
       o.castShadow = true; o.receiveShadow = true;
     });
+
+    // Center the complete T-pose and place its feet on the display plinth.
+    root.updateMatrixWorld(true);
+    const bounds = new T.Box3().setFromObject(root);
+    const center = bounds.getCenter(new T.Vector3());
+    root.position.x -= center.x;
+    root.position.y -= bounds.min.y;
+    root.position.z -= center.z;
+    root.updateMatrixWorld(true);
+
     root.traverse(o => {
       const idx = avatarPartNames.findIndex(names => names.includes(o.name));
       if (idx >= 0) avatarParts[idx].push(o);
     });
     avatarRoot.add(root);
     avatarReady = true;
+    console.info("Team CZN GLB avatar loaded and normalized.", bounds.getSize(new T.Vector3()));
   }, undefined, err => console.warn("Team CZN GLB avatar could not be loaded; using the built-in fallback.", err));
 }
 const mat = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .75, metalness: 0, flatShading: false, ...o });
