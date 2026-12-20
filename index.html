@@ -67,24 +67,74 @@ section{padding:clamp(72px,12vh,150px) var(--pad)}
 </div></section>
 <footer class="site-footer">
   <p>Data from Strava. Kilometre splits are estimated from sampled GPS data and include stops.</p>
-  <div class="visitor-counter" aria-live="polite">
-    <span class="visitor-label">TEAM CZN · HOMEPAGE VISITS</span>
-    <div class="counterapi" ns="chseven.github.io" action="view" key="team-czn-homepage" label="visits" icon="eye" color="#f7f4ec" bg="transparent" noLink="true" style="min-height:44px"></div>
-  </div>
+  <section class="site-traffic" aria-label="Team CZN homepage traffic">
+    <div class="traffic-stat">
+      <span class="traffic-icon" aria-hidden="true">◉</span>
+      <span class="traffic-label">HOMEPAGE VISITS</span>
+      <strong id="czn-home-views" class="traffic-value" aria-live="polite">Loading…</strong>
+      <small>All-time page views</small>
+    </div>
+    <div class="traffic-stat">
+      <span class="traffic-icon" aria-hidden="true">↗</span>
+      <span class="traffic-label">LINK CLICKS</span>
+      <strong id="czn-home-clicks" class="traffic-value" aria-live="polite">Loading…</strong>
+      <small>Clicks from this homepage</small>
+    </div>
+  </section>
+  <small class="traffic-note">Visitor statistics update as people browse Team CZN.</small>
 </footer>
 <style>
-.site-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px}
+.site-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px;padding-block:30px}
 .site-footer>p{max-width:64ch}
-.visitor-counter{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:44px;padding:10px 14px;border:1px solid currentColor;border-radius:999px}
-.visitor-label{font-size:.68rem;font-weight:800;letter-spacing:.13em;opacity:.72}
-.visitor-counter .counterapi{min-height:24px!important}
+.site-traffic{display:grid;grid-template-columns:repeat(2,minmax(170px,1fr));gap:12px;width:min(100%,470px)}
+.traffic-stat{display:grid;grid-template-columns:24px 1fr;align-items:center;gap:3px 9px;padding:15px 17px;border:1px solid rgba(255,255,255,.16);border-radius:15px;background:rgba(255,255,255,.055);min-width:0}
+.traffic-icon{grid-row:1/3;color:#ff8738;font-size:21px;font-weight:800}
+.traffic-label{font-size:10px;font-weight:800;letter-spacing:.12em;opacity:.76}
+.traffic-value{grid-column:2;font-size:clamp(24px,3vw,32px);line-height:1.1;font-variant-numeric:tabular-nums;color:#fff}
+.traffic-stat small{grid-column:2;font-size:11px;opacity:.65}
+.traffic-note{width:100%;opacity:.55;font-size:11px}
+@media(max-width:640px){.site-footer{align-items:stretch}.site-traffic{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}.traffic-stat{padding:12px 10px}.traffic-label{font-size:9px}}
 </style>
-<script src="https://counterapi.com/c.js?ns=chseven.github.io" async></script>
 <script src="data.js"></script><script src="site.js"></script>
 <script>
 const C=window.CZN,n=C.daysToNext();
 document.getElementById("days").textContent=Math.max(n,0);
 document.getElementById("nextTxt").innerHTML=(n>0?"days to the ":"It's the ")+`${C.next.title}<br>${C.next.place}, ${C.next.label}`;
 document.getElementById("track").innerHTML=C.events.map(e=>`<li><a href="2k26.html#${e.id}"><i></i><small>${e.date}</small><b>${e.title}</b><em>${e.short}</em></a></li>`).join("")+`<li class="up"><a href="2k26.html#${C.next.id}"><i></i><small>${C.next.label.replace(/ 2027$/, "")}</small><b>${C.next.title}</b><em>Up next, ${C.next.dist}</em></a></li>`;
+</script>
+<script>
+(function(){
+  const base="https://countapi.mileshilliard.com/api/v1";
+  const keys={
+    views:"teamczn_chseven_github_io_homepage_views_2026",
+    clicks:"teamczn_chseven_github_io_homepage_link_clicks_2026"
+  };
+  const viewEl=document.getElementById("czn-home-views");
+  const clickEl=document.getElementById("czn-home-clicks");
+  function show(el,value){
+    if(!el)return;
+    const n=Number(value);
+    el.textContent=Number.isFinite(n)?n.toLocaleString():"—";
+  }
+  function hit(key,el,keepalive){
+    return fetch(base+"/hit/"+key,{method:"GET",mode:"cors",cache:"no-store",keepalive:!!keepalive})
+      .then(r=>{if(!r.ok)throw new Error("Counter service returned "+r.status);return r.json();})
+      .then(data=>{if(data&&data.value!==undefined)show(el,data.value);else throw new Error("Unexpected counter response");})
+      .catch(err=>{console.warn("Team CZN traffic counter unavailable:",err);if(el)el.textContent="Unavailable";});
+  }
+  // Count a homepage visit once each time the homepage is loaded.
+  hit(keys.views,viewEl,false);
+  // Count clicks on homepage links, including navigation and outbound links.
+  document.addEventListener("click",function(event){
+    const link=event.target.closest("a[href]");
+    if(!link)return;
+    hit(keys.clicks,clickEl,true);
+  },true);
+  // Read the existing click total without adding a click just for displaying it.
+  fetch(base+"/get/"+keys.clicks,{cache:"no-store"})
+    .then(r=>{if(!r.ok)throw new Error("Could not read click count");return r.json();})
+    .then(data=>{if(data&&data.value!==undefined)show(clickEl,data.value);})
+    .catch(err=>console.warn("Team CZN click total unavailable:",err));
+})();
 </script>
 </body></html>
