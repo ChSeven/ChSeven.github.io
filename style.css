@@ -40,3 +40,15 @@ footer{padding:40px var(--pad) 110px;font-size:.85rem;opacity:.75}
 .traffic-stat small{grid-column:2;font-size:11px;opacity:.65}
 .traffic-note{width:100%;opacity:.55;font-size:11px}
 @media(max-width:640px){.site-footer{align-items:stretch}.site-traffic{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}.traffic-stat{padding:12px 10px}.traffic-label{font-size:9px}}
+
+/* Team CZN traffic cards: explicit, high-specificity layout */
+footer.site-footer{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:18px!important;padding:32px 0!important}
+footer.site-footer>p{max-width:70ch;margin:0!important}
+footer.site-footer .site-traffic{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;width:min(100%,560px)!important}
+footer.site-footer .traffic-stat{display:grid!important;grid-template-columns:28px minmax(0,1fr)!important;align-items:center!important;gap:5px 10px!important;padding:18px!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:16px!important;background:rgba(255,255,255,.07)!important;min-width:0!important}
+footer.site-footer .traffic-icon{grid-row:1/4!important;color:#ff8738!important;font-size:24px!important;font-weight:800!important}
+footer.site-footer .traffic-label{font-size:10px!important;font-weight:800!important;letter-spacing:.13em!important;opacity:.78!important}
+footer.site-footer .traffic-value{grid-column:2!important;display:block!important;margin:2px 0!important;font-size:clamp(28px,4vw,38px)!important;line-height:1.15!important;font-weight:800!important;font-variant-numeric:tabular-nums!important;color:#fff!important}
+footer.site-footer .traffic-stat small{grid-column:2!important;font-size:12px!important;opacity:.7!important}
+footer.site-footer .traffic-note{display:block!important;font-size:11px!important;opacity:.65!important}
+@media(max-width:560px){footer.site-footer .site-traffic{grid-template-columns:1fr!important}footer.site-footer .traffic-stat{padding:15px!important}}
