@@ -98,65 +98,45 @@ const avatarPartNames = [
 ];
 const avatarParts = avatarPartNames.map(() => []);
 if (T.GLTFLoader) {
-  new T.GLTFLoader().load("models/team_czn_personal_athlete_avatar.glb", gltf => {
+  // CC0 realistic male athlete GLB from Mint. Static mesh with embedded PBR textures.
+  // Keep the source materials intact; replacing them with flat colours caused the old toy-like look.
+  const athleteAsset = "https://cdn.mint.gg/owned-artifacts/6e6644048bf22fc6a8d1ed5d3098919b162b724fb157fbae88d27dea7d66b0c6";
+  const loader = new T.GLTFLoader();
+  loader.setCrossOrigin("anonymous");
+  loader.load(athleteAsset, gltf => {
     const root = gltf.scene;
     avatarModel = root;
-    // The exported asset is Z-up; convert it to Three.js Y-up before fitting.
-    root.rotation.x = -Math.PI / 2;
     root.updateMatrixWorld(true);
 
-    // The GLB has vertex positions and colours but no NORMAL attributes.
-    // Generate normals before applying lit materials; otherwise it renders as a dark silhouette.
-    const palette = {
-      skin: 0xb87958, hair: 0x211b19, sunglass: 0xffa51f,
-      torso: 0x315bd5, shorts: 0x17191f, tights: 0x343d52,
-      sock: 0xf3f0e9, shoe: 0xf45b0a, sole: 0xf1eee7,
-      wristband: 0xe8e8e8, bib: 0xf5f2e9, accent: 0xff8a2a,
-      detail: 0x47312b
-    };
-    root.traverse(o => {
-      if (!o.isMesh) return;
-      const n = (o.name || "").toLowerCase();
-      if (o.geometry && !o.geometry.getAttribute("normal")) o.geometry.computeVertexNormals();
-      let color = palette.skin;
-      if (/hair/.test(n)) color = palette.hair;
-      else if (/sunglass/.test(n)) color = palette.sunglass;
-      else if (/torso|singlet/.test(n)) color = palette.torso;
-      else if (/shorts/.test(n)) color = palette.shorts;
-      else if (/thigh|calf/.test(n)) color = palette.tights;
-      else if (/sock/.test(n)) color = palette.sock;
-      else if (/shoe/.test(n)) color = palette.shoe;
-      else if (/sole/.test(n)) color = palette.sole;
-      else if (/wristband/.test(n)) color = palette.wristband;
-      else if (/bib/.test(n)) color = palette.bib;
-      else if (/accent/.test(n)) color = palette.accent;
-      else if (/mouth|nose/.test(n)) color = palette.detail;
-      // This generated GLB has no normals; use unlit materials so the
-      // model cannot collapse into a black silhouette under changing lights.
-      o.material = new T.MeshBasicMaterial({
-        color, side: T.DoubleSide, toneMapped: false, vertexColors: false
-      });
-      o.frustumCulled = false;
-      o.castShadow = true; o.receiveShadow = true;
-    });
-
-    // Center the complete T-pose and place its feet on the display plinth.
+    // This asset is already Y-up. Fit its 1.91 m height to the accessories scene.
+    let bounds = new T.Box3().setFromObject(root);
+    const size = bounds.getSize(new T.Vector3());
+    const scale = 3.8 / Math.max(size.y, 0.001);
+    root.scale.setScalar(scale);
     root.updateMatrixWorld(true);
-    const bounds = new T.Box3().setFromObject(root);
+    bounds = new T.Box3().setFromObject(root);
     const center = bounds.getCenter(new T.Vector3());
     root.position.x -= center.x;
     root.position.y -= bounds.min.y;
     root.position.z -= center.z;
     root.updateMatrixWorld(true);
 
+    // Preserve the embedded PBR materials and textures. Only repair missing normals.
     root.traverse(o => {
-      const idx = avatarPartNames.findIndex(names => names.includes(o.name));
-      if (idx >= 0) avatarParts[idx].push(o);
+      if (!o.isMesh) return;
+      if (o.geometry && !o.geometry.getAttribute("normal")) o.geometry.computeVertexNormals();
+      o.frustumCulled = false;
+      o.castShadow = true;
+      o.receiveShadow = true;
     });
+
     avatarRoot.add(root);
     avatarReady = true;
-    console.info("Team CZN GLB avatar loaded and normalized.", bounds.getSize(new T.Vector3()));
-  }, undefined, err => console.warn("Team CZN GLB avatar could not be loaded; using the built-in fallback.", err));
+    console.info("Team CZN realistic CC0 athlete model loaded.", bounds.getSize(new T.Vector3()));
+  }, undefined, err => {
+    console.error("Team CZN realistic athlete model failed to load.", err);
+    avatarReady = false;
+  });
 }
 const mat = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .75, metalness: 0, flatShading: false, ...o });
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); return o; };
