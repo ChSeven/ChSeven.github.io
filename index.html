@@ -66,23 +66,32 @@ section{padding:clamp(72px,12vh,150px) var(--pad)}
 <a class="door" href="sponsor.html"><img src="photos/BMM3.jpeg" alt="Chanakya at a marathon event" loading="lazy"><div><strong>Partner with me</strong><span>Explore brand sponsorship opportunities</span></div></a>
 </div></section>
 <footer class="site-footer">
-  <p>Data from Strava. Kilometre splits are estimated from sampled GPS data and include stops.</p>
-  <section class="site-traffic" aria-label="Team CZN website statistics">
+  <p>Every visit keeps the Team CZN journey moving. Thanks for stopping by.</p>
+  <section class="site-traffic" aria-label="Team CZN visitor statistics">
     <div class="traffic-stat">
-      <span class="traffic-icon" aria-hidden="true">◉</span>
-      <span class="traffic-label">HOMEPAGE VISITS</span>
-      <strong id="czn-home-views" class="traffic-value" aria-live="polite">Connecting…</strong>
-      <small>All-time page views</small>
+      <span class="traffic-label">TOTAL VISITORS</span>
+      <strong id="czn-total-visitors" class="traffic-value" aria-live="polite">Loading…</strong>
+      <small>All-time unique browsers</small>
     </div>
     <div class="traffic-stat">
-      <span class="traffic-icon" aria-hidden="true">↗</span>
-      <span class="traffic-label">LINK CLICKS</span>
-      <strong id="czn-home-clicks" class="traffic-value" aria-live="polite">Connecting…</strong>
-      <small>Clicks on homepage links</small>
+      <span class="traffic-label">TODAY'S VISITORS</span>
+      <strong id="czn-today-visitors" class="traffic-value" aria-live="polite">Loading…</strong>
+      <small>Unique browsers today · IST</small>
     </div>
   </section>
-  <small class="traffic-note" id="czn-traffic-status" role="status">Live shared statistics</small>
+  <small class="traffic-note" id="czn-traffic-status" role="status">Live visitor statistics</small>
 </footer>
+<style>
+.site-footer{display:flex;flex-direction:column;align-items:stretch;gap:22px;padding:clamp(34px,6vw,72px) var(--pad);background:#11152f;color:#f4f5ff}
+.site-footer>p{max-width:64ch;color:#c6cbe4}
+.site-traffic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,22px);width:min(100%,920px);margin:0 auto}
+.traffic-stat{min-height:clamp(170px,22vw,250px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:clamp(18px,3vw,34px);border:1px solid rgba(255,255,255,.06);border-radius:clamp(18px,3vw,30px);background:#22294e;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+.traffic-label{font-size:clamp(11px,1.2vw,14px);font-weight:800;letter-spacing:.12em;color:#e7eaff}
+.traffic-value{display:block;color:#fff;font-size:clamp(38px,7vw,76px);font-weight:850;line-height:1.05;letter-spacing:-.045em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.traffic-stat small{font-size:12px;color:#aeb6dc}
+.traffic-note{display:block;text-align:center;color:#9da6cd;font-size:11px}
+@media(max-width:560px){.site-traffic{grid-template-columns:1fr}.traffic-stat{min-height:165px}.traffic-value{font-size:clamp(42px,12vw,62px)}}
+</style>
 <style>
 .site-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px;padding-block:30px}
 .site-footer>p{max-width:64ch}
@@ -106,56 +115,42 @@ document.getElementById("track").innerHTML=C.events.map(e=>`<li><a href="2k26.ht
 (function(){
   "use strict";
   const base="https://countapi.mileshilliard.com/api/v1";
-  const keys={
-    views:"teamczn_chseven_github_io_homepage_views_2026",
-    clicks:"teamczn_chseven_github_io_homepage_link_clicks_2026"
-  };
-  const viewEl=document.getElementById("czn-home-views");
-  const clickEl=document.getElementById("czn-home-clicks");
+  const totalKey="teamczn_unique_visitors_all_time_v1";
+  const totalSeenKey="teamczn_unique_visitor_seen_v1";
+  const todayKey="teamczn_unique_visitors_ist_"+new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  const totalEl=document.getElementById("czn-total-visitors");
+  const todayEl=document.getElementById("czn-today-visitors");
   const statusEl=document.getElementById("czn-traffic-status");
   const fmt=value=>Number(value).toLocaleString("en-IN");
-  function render(el,value){
-    if(el) el.textContent=fmt(value);
-  }
-  async function counter(action,key,options){
-    const response=await fetch(base+"/"+action+"/"+encodeURIComponent(key),{
-      method:"GET",cache:"no-store",mode:"cors",keepalive:!!(options&&options.keepalive)
-    });
-    if(!response.ok) throw new Error(action+" "+key+" returned HTTP "+response.status);
+  async function count(action,key){
+    const response=await fetch(base+"/"+action+"/"+encodeURIComponent(key),{method:"GET",cache:"no-store",mode:"cors"});
+    if(!response.ok) throw new Error("Counter service returned "+response.status);
     const data=await response.json();
-    if(data.value===undefined || !Number.isFinite(Number(data.value))) throw new Error("Invalid counter response");
+    if(!Number.isFinite(Number(data.value))) throw new Error("Counter service returned an invalid value");
     return Number(data.value);
   }
-  async function start(){
-    // Increment the page-view counter once per homepage load and render its returned total.
-    try{
-      const total=await counter("hit",keys.views);
-      render(viewEl,total);
-    }catch(error){
-      if(viewEl)viewEl.textContent="Unavailable";
-      console.error("Team CZN homepage view counter failed:",error);
-    }
-    // Read the click total only. Never reset it during page load.
-    try{
-      const total=await counter("get",keys.clicks);
-      render(clickEl,total);
-    }catch(error){
-      if(clickEl)clickEl.textContent="0";
-      console.info("Team CZN click counter has no saved value yet or is temporarily unavailable:",error);
-    }
-    if(statusEl)statusEl.textContent="Counts update when visitors open this page or click a homepage link.";
+  async function update(el,key,seenKey){
+    const alreadySeen=localStorage.getItem(seenKey)==="1";
+    const value=await count(alreadySeen?"get":"hit",key);
+    if(!alreadySeen) localStorage.setItem(seenKey,"1");
+    el.textContent=fmt(value);
   }
-  document.addEventListener("click",async function(event){
-    const link=event.target.closest("a[href]");
-    if(!link)return;
-    try{
-      const total=await counter("hit",keys.clicks,{keepalive:true});
-      render(clickEl,total);
-    }catch(error){
-      console.error("Team CZN homepage click counter failed:",error);
-      if(statusEl)statusEl.textContent="The traffic counter is temporarily unavailable; please try again later.";
+  async function start(){
+    const jobs=[
+      update(totalEl,totalKey,totalSeenKey),
+      update(todayEl,todayKey,"teamczn_seen_"+todayKey)
+    ];
+    const results=await Promise.allSettled(jobs);
+    const failed=results.some(result=>result.status==="rejected");
+    if(failed){
+      if(results[0].status==="rejected") totalEl.textContent="Unavailable";
+      if(results[1].status==="rejected") todayEl.textContent="Unavailable";
+      statusEl.textContent="Visitor statistics are temporarily unavailable. Please refresh later.";
+      console.error("Team CZN visitor counter error:",results.filter(result=>result.status==="rejected"));
+    }else{
+      statusEl.textContent="Live counts · updated on this visit · India Standard Time";
     }
-  },true);
+  }
   start();
 })();
 </script>
