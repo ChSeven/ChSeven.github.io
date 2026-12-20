@@ -9,23 +9,23 @@ const TAU = Math.PI * 2;
 const ITEMS = [
   { id: "glasses", key: "1", slot: "Eyes", short: "Glasses", name: "Sport sunglasses", color: "#ff8a2a", swatch: "Mirrored orange lenses",
     desc: "Wraparound mirrored lenses that cut glare on bright road and trail miles. They show up in the Namma Run and Backyard Ultra photos.",
-    why: "Keeps squinting off the clock when the sun is up.", focusY: 3.4, dist: 3.4, anchor: [0, 3.46, .26], ex: [0, .75, 1.2] },
+    why: "Keeps squinting off the clock when the sun is up.", focusY: 3.4, dist: 3.4, anchor: [0, 3.22, .24], ex: [0, .75, 1.2] },
   { id: "tank", key: "2", slot: "Torso", short: "Tank", name: "Running tank", color: "#2f55d4", swatch: "Blue for the morning races",
     desc: "A sleeveless top that leaves the shoulders free and lets heat out. Blue at Namma Run, white for the midnight run.",
-    why: "The lightest layer for a hot start.", focusY: 2.6, dist: 4.6, anchor: [0, 2.75, .2], ex: [1.6, .95, .2] },
+    why: "The lightest layer for a hot start.", focusY: 2.6, dist: 4.6, anchor: [0, 2.42, .22], ex: [1.6, .95, .2] },
   { id: "shorts", key: "3", slot: "Waist", short: "Shorts", name: "Running shorts", color: "#15161b", swatch: "Black",
     desc: "Loose black shorts with room to stride out. They sit over the tights when it's cold.",
-    why: "Freedom for the hips on long efforts.", focusY: 1.9, dist: 4.4, anchor: [.14, 1.72, .2], ex: [-1.6, 1.0, .2] },
+    why: "Freedom for the hips on long efforts.", focusY: 1.9, dist: 4.4, anchor: [0, 1.58, .2], ex: [-1.6, 1.0, .2] },
   { id: "tights", key: "4", slot: "Legs", short: "Tights", name: "Running tights", color: "#3a4256", swatch: "Graphite",
     desc: "Full-length tights for cool starts, hill work and recovery runs. Worn under the shorts at the Backyard Ultra.",
-    why: "Keeps the legs warm and the muscles snug.", focusY: 1.3, dist: 7.0, anchor: [.13, .88, .15], ex: [1.6, .6, .2] },
+    why: "Keeps the legs warm and the muscles snug.", focusY: 1.3, dist: 7.0, anchor: [0, .88, .14], ex: [1.6, .6, .2] },
   { id: "socks", key: "5", slot: "Ankles", short: "Socks", name: "Running socks", color: "#f2f2ee", swatch: "White",
     desc: "Low-friction socks that stay put through thousands of steps.",
-    why: "Blisters end races. These help prevent them.", focusY: .32, dist: 3.6, anchor: [.12, .34, .09], ex: [-1.6, 1.0, .2] },
+    why: "Blisters end races. These help prevent them.", focusY: .32, dist: 3.6, anchor: [0, .27, .12], ex: [-1.6, 1.0, .2] },
   { id: "shoes", key: "6", slot: "Feet", short: "Shoes", name: C.shoes.name, color: "#f4cf20", swatch: "Bright orange / black Swoosh / white / teal",
     desc: "The only pair on the Strava gear list, and worn in all three running events of 2026.",
-    why: "Every race kilometre this year. Modelled after your bright orange Winflo 11: black Swoosh, sculpted white midsole and teal outsole.", metric: [`${C.shoes.km} km`, "Logged on Strava"], focusY: .12, dist: 3.6, anchor: [.12, .14, .27], ex: [-.95, .3, 1.4] },
-  { id: "belt", key: "7", slot: "Waist", short: "Run belt", name: "Two-pocket running belt", color: "#e8c32b", swatch: "Black stretch belt with two zip pockets", desc: "A low-profile running belt with a compact pocket for an earbud case and a larger pocket sized for a phone or a small soft flask.", why: "Carry essentials hands-free on training runs.", focusY: 2.02, dist: 3.5, anchor: [0, 2.06, .31], ex: [0, .3, 1.35] }
+    why: "Every race kilometre this year. Modelled after your bright orange Winflo 11: black Swoosh, sculpted white midsole and teal outsole.", metric: [`${C.shoes.km} km`, "Logged on Strava"], focusY: .12, dist: 3.6, anchor: [0, .08, .18], ex: [-.95, .3, 1.4] },
+  { id: "belt", key: "7", slot: "Waist", short: "Run belt", name: "Two-pocket running belt", color: "#e8c32b", swatch: "Black stretch belt with two zip pockets", desc: "A low-profile running belt with a compact pocket for an earbud case and a larger pocket sized for a phone or a small soft flask.", why: "Carry essentials hands-free on training runs.", focusY: 2.02, dist: 3.5, anchor: [0, 1.72, .25], ex: [0, .3, 1.35] }
 ];
 const POP = [0, .3, 1.45];
 
@@ -86,7 +86,7 @@ const model = new T.Group(); scene.add(model);
 
 // Prefer the personalised GLB avatar; retain the procedural figure as a safe fallback.
 const avatarRoot = new T.Group(); model.add(avatarRoot);
-let avatarReady = false;
+let avatarReady = false, avatarModel = null;
 const avatarPartNames = [
   ["sunglass_lens","sunglass_frame","sunglass_lens_1","sunglass_frame_1","sunglass_bridge"],
   ["torso","singlet_side_panel","singlet_side_panel_1"],
@@ -100,6 +100,7 @@ const avatarParts = avatarPartNames.map(() => []);
 if (T.GLTFLoader) {
   new T.GLTFLoader().load("models/team_czn_personal_athlete_avatar.glb", gltf => {
     const root = gltf.scene;
+    avatarModel = root;
     // The exported asset is Z-up; convert it to Three.js Y-up before fitting.
     root.rotation.x = -Math.PI / 2;
     root.updateMatrixWorld(true);
@@ -481,12 +482,12 @@ function frame(t) {
   center.set(0, 1.9, 0).applyMatrix4(model.matrixWorld).applyMatrix4(cam.matrixWorldInverse);
   const show = sel === null && !explode;
   ITEMS.forEach((it, i) => {
-    const p = tmp.set(...it.anchor); groups[i].localToWorld(p);
+    const p = tmp.set(...it.anchor); if (avatarModel) avatarModel.localToWorld(p); else groups[i].localToWorld(p);
     const cs = p.clone().applyMatrix4(cam.matrixWorldInverse);
     p.project(cam);
     const d = dots[i];
     d.style.transform = `translate(${(p.x * .5 + .5) * w}px,${(-p.y * .5 + .5) * h}px)`;
-    d.style.opacity = show ? (cs.z > center.z ? 1 : .2) : 0;
+    d.style.opacity = avatarReady && show ? (cs.z > center.z ? 1 : .2) : 0;
   });
   requestAnimationFrame(frame);
 }
