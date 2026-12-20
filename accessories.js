@@ -130,12 +130,12 @@ if (T.GLTFLoader) {
       else if (/bib/.test(n)) color = palette.bib;
       else if (/accent/.test(n)) color = palette.accent;
       else if (/mouth|nose/.test(n)) color = palette.detail;
-      o.material = new T.MeshStandardMaterial({
-        color, roughness: /sunglass/.test(n) ? .22 : .72,
-        metalness: /sunglass/.test(n) ? .32 : 0,
-        side: T.DoubleSide,
-        emissive: color, emissiveIntensity: .035
+      // This generated GLB has no normals; use unlit materials so the
+      // model cannot collapse into a black silhouette under changing lights.
+      o.material = new T.MeshBasicMaterial({
+        color, side: T.DoubleSide, toneMapped: false, vertexColors: false
       });
+      o.frustumCulled = false;
       o.castShadow = true; o.receiveShadow = true;
     });
 
