@@ -467,7 +467,9 @@ function frame(t) {
   let halfH, halfW, ly, d;
   if (shoeOnly) { ly = .18; d = Math.max(2.05, fit(.48, .55)); }
   else if (explode) { halfH = 2.8; halfW = 1.05 + 1.35 * narrow; ly = 2.05; d = fit(halfH, halfW); }
-  else if (sel !== null) { ly = ITEMS[sel].focusY + POP[1]; d = Math.max(ITEMS[sel].dist, fit(0, 1.05)) + POP[2]; }
+  else if (sel !== null) { // Keep the complete athlete in frame while an accessory is selected.
+    ly = 1.95; d = fit(w / h < .8 ? 2.9 : 2.45, 1.05);
+  }
   else { ly = 1.95; d = fit(w / h < .8 ? 2.9 : 2.45, 1.05); }
   const cardOpen = sel !== null, wide = w / h > 1.15;
   const visH = 2 * d * tanH, visW = visH * (w / h);
