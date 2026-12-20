@@ -77,7 +77,7 @@ section{padding:clamp(72px,12vh,150px) var(--pad)}
     <div class="traffic-stat">
       <span class="traffic-icon" aria-hidden="true">↗</span>
       <span class="traffic-label">LINK CLICKS</span>
-      <img id="czn-home-clicks" class="traffic-badge" alt="Total clicks on links from the Team CZN homepage" src="https://countapi.mileshilliard.com/api/v1/get/teamczn_chseven_github_io_homepage_link_clicks_2026/shield?text=clicks&bgcolor=202a48&textcolor=ffffff&style=flat">
+      <img id="czn-home-clicks" class="traffic-badge" alt="Total clicks on links from the Team CZN homepage">
       <small>Clicks from this homepage</small>
     </div>
   </section>
@@ -109,6 +109,12 @@ document.getElementById("track").innerHTML=C.events.map(e=>`<li><a href="2k26.ht
   const clickBadge=document.getElementById("czn-home-clicks");
   // Create the shared click counter at zero without adding a fake click.
   const initPixel=new Image();
+  function showClickBadge(){
+    if(clickBadge)clickBadge.src=base+"/get/"+clickKey+"/shield?text=clicks&bgcolor=202a48&textcolor=ffffff&style=flat&v="+Date.now();
+  }
+  // The set endpoint returns JSON, so the image fires onerror after the request is processed.
+  initPixel.onload=showClickBadge;
+  initPixel.onerror=showClickBadge;
   initPixel.src=base+"/set/"+clickKey+"?value=0&v="+Date.now();
   // Count real homepage link clicks. Image requests avoid browser CORS restrictions.
   document.addEventListener("click",function(event){
