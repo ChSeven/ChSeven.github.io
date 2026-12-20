@@ -450,11 +450,12 @@ function frame(t) {
   stage.classList.toggle("sel", sel !== null);
   // Selecting Shoes switches to a dedicated product turntable view.
   const shoeOnly = sel === 5 && !explode;
-  body.visible = !avatarReady && !shoeOnly;
+  // The procedural mannequin is deliberately disabled. It was only a temporary
+  // fallback and caused the page to switch back to the incomplete rag-doll.
+  // Keep the uploaded GLB as the single source of truth for every frame.
+  body.visible = false;
   avatarRoot.visible = avatarReady;
-  groups.forEach((g,i) => {
-    g.visible = avatarReady ? (explode || sel === i) : (!shoeOnly || i === 5);
-  });
+  groups.forEach(g => { g.visible = false; });
   if (avatarReady) {
     avatarParts.forEach((parts,i) => {
       const detached = explode || sel === i;
