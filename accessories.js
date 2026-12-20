@@ -83,6 +83,58 @@ const key = new T.DirectionalLight(0xffffff, 1.1); key.position.set(2, 4, 4); sc
 const rim = new T.DirectionalLight(0xff8a3a, .9); rim.position.set(-3, 2, -4); scene.add(rim);
 
 const model = new T.Group(); scene.add(model);
+
+// Prefer the personalised GLB avatar; retain the procedural figure as a safe fallback.
+const avatarRoot = new T.Group(); model.add(avatarRoot);
+let avatarReady = false;
+const avatarPartNames = [
+  ["sunglass_lens","sunglass_frame","sunglass_lens_1","sunglass_frame_1","sunglass_bridge"],
+  ["torso","singlet_side_panel","singlet_side_panel_1"],
+  ["shorts_waist","shorts_left","shorts_right"],
+  ["left_thigh","right_thigh","left_calf","right_calf"],
+  ["left_sock","right_sock"],
+  ["left_shoe","right_shoe","left_sole","right_sole"],
+  []
+];
+const avatarParts = avatarPartNames.map(() => []);
+if (T.GLTFLoader) {
+  new T.GLTFLoader().load("models/team_czn_personal_athlete_avatar.glb", gltf => {
+    const root = gltf.scene;
+    root.rotation.x = -Math.PI / 2; // convert the source's Z-up pose to Three.js Y-up
+    root.position.set(-.65, -.145, -.055);
+    root.scale.setScalar(1);
+    const palette = {
+      skin: 0x986044, hair: 0x211b19, sunglass: 0xff8a1f,
+      torso: 0x2f55d4, shorts: 0x15161b, tights: 0x3a4256,
+      sock: 0xf2f2ee, shoe: 0xf45b0a, sole: 0xf1eee7,
+      wristband: 0xe8e8e8, bib: 0xf5f2e9, accent: 0xff8a2a
+    };
+    root.traverse(o => {
+      if (!o.isMesh) return;
+      const n = (o.name || "").toLowerCase();
+      let color = palette.skin;
+      if (/hair/.test(n)) color = palette.hair;
+      else if (/sunglass/.test(n)) color = palette.sunglass;
+      else if (/torso|singlet/.test(n)) color = palette.torso;
+      else if (/shorts/.test(n)) color = palette.shorts;
+      else if (/thigh|calf/.test(n)) color = palette.tights;
+      else if (/sock/.test(n)) color = palette.sock;
+      else if (/shoe/.test(n)) color = palette.shoe;
+      else if (/sole/.test(n)) color = palette.sole;
+      else if (/wristband/.test(n)) color = palette.wristband;
+      else if (/bib/.test(n)) color = palette.bib;
+      else if (/accent/.test(n)) color = palette.accent;
+      o.material = new T.MeshStandardMaterial({ color, roughness: /sunglass/.test(n) ? .24 : .78, metalness: /sunglass/.test(n) ? .28 : 0 });
+      o.castShadow = true; o.receiveShadow = true;
+    });
+    root.traverse(o => {
+      const idx = avatarPartNames.findIndex(names => names.includes(o.name));
+      if (idx >= 0) avatarParts[idx].push(o);
+    });
+    avatarRoot.add(root);
+    avatarReady = true;
+  }, undefined, err => console.warn("Team CZN GLB avatar could not be loaded; using the built-in fallback.", err));
+}
 const mat = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .75, metalness: 0, flatShading: false, ...o });
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); return o; };
 function limb(a, b, r1, r2, m, open = false, seg = 12) {
@@ -376,8 +428,17 @@ function frame(t) {
   stage.classList.toggle("sel", sel !== null);
   // Selecting Shoes switches to a dedicated product turntable view.
   const shoeOnly = sel === 5 && !explode;
-  body.visible = !shoeOnly;
-  groups.forEach((g,i) => { g.visible = !shoeOnly || i === 5; });
+  body.visible = !avatarReady && !shoeOnly;
+  avatarRoot.visible = avatarReady;
+  groups.forEach((g,i) => {
+    g.visible = avatarReady ? (explode || sel === i) : (!shoeOnly || i === 5);
+  });
+  if (avatarReady) {
+    avatarParts.forEach((parts,i) => {
+      const detached = explode || sel === i;
+      parts.forEach(part => { part.visible = !detached; });
+    });
+  }
 
   // camera framing
   let halfH, halfW, ly, d;
