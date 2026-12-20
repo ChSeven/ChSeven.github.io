@@ -78,9 +78,9 @@ const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 const scene = new T.Scene();
 const cam = new T.PerspectiveCamera(32, 1, .1, 100);
-scene.add(new T.HemisphereLight(0xcfd8ff, 0x1a1f33, .9));
-const key = new T.DirectionalLight(0xffffff, 1.1); key.position.set(2, 4, 4); scene.add(key);
-const rim = new T.DirectionalLight(0xff8a3a, .9); rim.position.set(-3, 2, -4); scene.add(rim);
+scene.add(new T.HemisphereLight(0xe8edff, 0x514238, 1.25));
+const key = new T.DirectionalLight(0xffffff, 1.65); key.position.set(2, 4, 4); scene.add(key);
+const rim = new T.DirectionalLight(0xffa15b, 1.1); rim.position.set(-3, 2, -4); scene.add(rim);
 
 const model = new T.Group(); scene.add(model);
 
@@ -470,7 +470,7 @@ function frame(t) {
   else { ly = 1.95; d = fit(w / h < .8 ? 2.9 : 2.45, 1.05); }
   const cardOpen = sel !== null, wide = w / h > 1.15;
   const visH = 2 * d * tanH, visW = visH * (w / h);
-  tgt.set(cardOpen && wide ? visW * .17 : 0, ly - (cardOpen && !wide ? visH * .17 : wide ? visH * .07 : 0), 0);
+  tgt.set(cardOpen && wide ? visW * .17 : 0, ly - (cardOpen && !wide ? visH * .17 : 0), 0);
   look.lerp(tgt, ease); dist += (d - dist) * ease;
   cam.position.set(look.x, look.y + Math.sin(elev) * dist, look.z + Math.cos(elev) * dist);
   cam.lookAt(look);
