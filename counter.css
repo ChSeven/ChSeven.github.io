@@ -1,0 +1,32 @@
+/* Team CZN visitor statistics — isolated from global site styles */
+footer.czn-footer{
+  display:block!important;width:100%!important;box-sizing:border-box!important;
+  margin:0!important;padding:42px clamp(16px,5vw,72px) 30px!important;
+  background:#101426!important;color:#f7f8ff!important;opacity:1!important;
+  font:16px/1.5 Archivo,system-ui,sans-serif!important;
+}
+footer.czn-footer .czn-footer-intro{
+  display:block!important;max-width:680px!important;margin:0 auto 26px!important;
+  color:#cbd0e7!important;text-align:center!important;font-size:16px!important;
+}
+footer.czn-footer .czn-stats{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:16px!important;width:min(100%,820px)!important;margin:0 auto 18px!important;
+}
+footer.czn-footer article.czn-stat-card{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:9px!important;box-sizing:border-box!important;
+  min-width:0!important;min-height:200px!important;padding:24px 14px!important;
+  border:1px solid #465174!important;border-radius:20px!important;
+  background:#222b4d!important;text-align:center!important;
+}
+footer.czn-footer .czn-stat-icon{display:block!important;color:#ff8738!important;font-size:28px!important;line-height:1!important}
+footer.czn-footer .czn-stat-label{display:block!important;color:#e0e5ff!important;font-size:11px!important;font-weight:800!important;letter-spacing:1.5px!important}
+footer.czn-footer .czn-stat-number{display:block!important;color:#fff!important;font-size:clamp(42px,8vw,68px)!important;font-weight:900!important;line-height:1.05!important;font-variant-numeric:tabular-nums!important;overflow-wrap:anywhere!important}
+footer.czn-footer .czn-stat-caption{display:block!important;color:#b7c0e2!important;font-size:12px!important}
+footer.czn-footer .czn-stat-status{display:block!important;margin:0 auto!important;color:#b7c0e2!important;text-align:center!important;font-size:12px!important}
+@media(max-width:560px){
+ footer.czn-footer .czn-stats{grid-template-columns:1fr!important;gap:12px!important}
+ footer.czn-footer article.czn-stat-card{min-height:165px!important}
+ footer.czn-footer .czn-stat-number{font-size:54px!important}
+}
