@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Team CZN</title>
 <meta name="description" content="Endurance training out of Bengaluru. Every event of 2026, and the Tuffman Half Marathon next.">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261224-3">
+<link rel="stylesheet" href="counter.css?v=20261224-3">
 <style>
 .mark{width:min(330px,42vw);height:auto;display:block;filter:drop-shadow(0 14px 24px #0002);animation:logo-in .8s cubic-bezier(.2,.8,.2,1) both}
 @keyframes logo-in{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
@@ -65,23 +66,23 @@ section{padding:clamp(72px,12vh,150px) var(--pad)}
 <a class="door" href="athlete.html"><img src="photos/BMM2.jpeg" alt="Chanakya after a running event" loading="lazy"><div><strong>Athlete profile</strong><span>Live Strava stats, training and achievements</span></div></a>
 <a class="door" href="sponsor.html"><img src="photos/BMM3.jpeg" alt="Chanakya at a marathon event" loading="lazy"><div><strong>Partner with me</strong><span>Explore brand sponsorship opportunities</span></div></a>
 </div></section>
-<footer class="site-footer" style="display:block!important;box-sizing:border-box;width:100%;padding:38px 18px 28px!important;background:#101426!important;color:#f7f8ff!important;opacity:1!important">
-  <p style="max-width:680px;margin:0 auto 24px!important;color:#cbd0e7!important;font-size:16px!important;line-height:1.5!important;text-align:center">Every visit keeps the Team CZN journey moving. Thanks for stopping by.</p>
-  <section class="site-traffic" aria-label="Team CZN visitor statistics" style="display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;width:min(100%,760px)!important;margin:0 auto 18px!important;padding:0!important">
-    <div class="traffic-stat" style="box-sizing:border-box;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:9px!important;min-width:0!important;min-height:175px!important;padding:20px 12px!important;border:1px solid #424b70!important;border-radius:18px!important;background:#222b4d!important;text-align:center!important">
-      <span class="traffic-icon" aria-hidden="true" style="display:block!important;color:#ff8738!important;font-size:25px!important;line-height:1!important">◎</span>
-      <span class="traffic-label" style="display:block!important;color:#dce1fa!important;font-size:11px!important;font-weight:800!important;letter-spacing:1.5px!important">TOTAL VISITORS</span>
-      <strong id="czn-total-visitors" class="traffic-value" aria-live="polite" style="display:block!important;color:#fff!important;font-size:clamp(38px,9vw,64px)!important;font-weight:900!important;line-height:1.05!important;font-variant-numeric:tabular-nums!important">…</strong>
-      <small style="display:block!important;color:#aeb8dc!important;font-size:11px!important">All-time unique browsers</small>
-    </div>
-    <div class="traffic-stat" style="box-sizing:border-box;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:9px!important;min-width:0!important;min-height:175px!important;padding:20px 12px!important;border:1px solid #424b70!important;border-radius:18px!important;background:#222b4d!important;text-align:center!important">
-      <span class="traffic-icon" aria-hidden="true" style="display:block!important;color:#ff8738!important;font-size:25px!important;line-height:1!important">↗</span>
-      <span class="traffic-label" style="display:block!important;color:#dce1fa!important;font-size:11px!important;font-weight:800!important;letter-spacing:1.5px!important">TODAY'S VISITORS</span>
-      <strong id="czn-today-visitors" class="traffic-value" aria-live="polite" style="display:block!important;color:#fff!important;font-size:clamp(38px,9vw,64px)!important;font-weight:900!important;line-height:1.05!important;font-variant-numeric:tabular-nums!important">…</strong>
-      <small style="display:block!important;color:#aeb8dc!important;font-size:11px!important">Unique browsers today · IST</small>
-    </div>
-  </section>
-  <small class="traffic-note" id="czn-traffic-status" role="status" style="display:block!important;margin:0 auto!important;color:#aeb8dc!important;font-size:11px!important;text-align:center!important">Loading live visitor statistics…</small>
+<footer class="site-footer czn-footer">
+  <p class="czn-footer-intro">Every visit keeps the Team CZN journey moving. Thanks for stopping by.</p>
+  <div class="czn-stats" aria-label="Team CZN visitor statistics">
+    <article class="czn-stat-card">
+      <span class="czn-stat-icon" aria-hidden="true">◎</span>
+      <span class="czn-stat-label">TOTAL VISITORS</span>
+      <strong id="czn-total-visitors" class="czn-stat-number" aria-live="polite">Loading</strong>
+      <span class="czn-stat-caption">All-time unique browsers</span>
+    </article>
+    <article class="czn-stat-card">
+      <span class="czn-stat-icon" aria-hidden="true">↗</span>
+      <span class="czn-stat-label">TODAY'S VISITORS</span>
+      <strong id="czn-today-visitors" class="czn-stat-number" aria-live="polite">Loading</strong>
+      <span class="czn-stat-caption">Unique browsers today · IST</span>
+    </article>
+  </div>
+  <p class="czn-stat-status" id="czn-traffic-status" role="status">Connecting to visitor counter…</p>
 </footer>
 <style>
 footer.site-footer{display:flex;flex-direction:column;align-items:stretch;gap:22px;padding:clamp(42px,7vw,76px) var(--pad);background:#101426;color:#f7f8ff;opacity:1}
